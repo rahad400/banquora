@@ -52,7 +52,7 @@ Admin: /admin, /admin/managers, /admin/customers, /admin/packages, /admin/catego
 ## Design system
 Burgundy / warm cream / champagne gold, serif headings, dark mode toggle (public navbar + dashboard headers, persisted), package cards PC3/tablet2/phone1, small cards 4/3/2, tables inside card wrap no truncation, max 2 action buttons + dropdown, hero PC full background people+open food clear.
 Stitch: https://stitch.google.com/projects/10493662473272816899
-Audit/fix list: docs/design/DESIGN_AUDIT_2026-12-23.md
+Audit/fix list: dosc/design/DESIGN_AUDIT_2026-12-23.md
 
 ## Env (owner fills .env himself, never chat/commit)
 Client: NEXT_PUBLIC_API_URL, BETTER_AUTH_URL, BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID/SECRET, MONGODB_URI (auth adapter)

@@ -23,4 +23,4 @@ Admin: 27 headline counts contradict detail screens, same-ID amounts differ 33, 
 5. $25/$28 packages: reprice to $20/$32 tiers (owner decision, default reprice).
 6. Dhaka locations/phone in demo data: replace with worldwide/real data in code seed; placeholder contacts are not final.
 
-Export note: Stitch export is selected-screen only (AI Studio/Figma/Agent/.zip/Code), no bulk 34-screen or images/logos export. Logo is icon+text in screens, no separate asset. Collected images/logos: `docs/design/images-logos/`.
+Export note: Stitch export is selected-screen only (AI Studio/Figma/Agent/.zip/Code), no bulk 34-screen or images/logos export. Logo is icon+text in screens, no separate asset. Screens: `dosc/BANQUORA-UI.fig`.

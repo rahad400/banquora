@@ -1,7 +1,7 @@
 # BANQUORA — Frontend Docs
 
 Client: Next.js App Router + React + TypeScript + Tailwind CSS.
-Root `AGENTS.md` final decisions override older docs. Design source: Stitch https://stitch.google.com/projects/10493662473272816899 (34 screens). Audit: `docs/design/DESIGN_AUDIT_2026-12-23.md`. Assets: `docs/design/images-logos/`.
+`dosc/AGENTS.md` final decisions override older docs. Design source: Stitch https://stitch.google.com/projects/10493662473272816899 (34 screens). Audit: `dosc/design/DESIGN_AUDIT_2026-12-23.md`. Assets: `apps/web/public/images/` + `dosc/design/IMAGE_NAMES.md`.
 
 ## Brand / design tokens
 - BANQUORA — Where Every Event Becomes a Banquet. Never FEASTORA/CaterPro in UI.
@@ -44,7 +44,7 @@ Protected routes: role guard server-side + proxy cookie guard; reload private ro
 
 ## Code structure (simple, learner-readable)
 ```
-client/src/
+apps/web/
   app/            routes above + api/auth
   components/     shared/ (Navbar, Footer, Logo, ThemeToggle), home/, packages/, dashboard/, ui/
   lib/            api client, auth client, format money/date, constants (price tiers, categories)
@@ -55,6 +55,10 @@ client/src/
 - 20 meaningful client commits. Typecheck + lint + build pass before deploy. Verify live mobile/tablet/PC after deploy.
 
 ## Assets update 2026-12-23
-Next.js client installed at `FEASTORA/client` (TypeScript/Tailwind/App Router/src-dir). Images/logos copied to `client/public/images/` with meaningful names — full list in `client/public/images/IMAGE_NAMES.md`. Use `/images/hero-banquora-buffet.jpg` hero, `/images/logo-banquora-light.png` navbar, `/images/logo-banquora-dark.png` sidebar/footer, `/images/auth-banquora-bg.png` auth pages. Do not use Stitch screen.png screenshots as site images.
-Image short name + code name + konta kothay use hobe: `client/public/images/IMAGE_NAMES.md` table. Code-e `import { IMAGES } from "@/lib/images"` kore `IMAGES.hero`, `IMAGES.logoLight`, `IMAGES.weddingBiryani` evabe use koro, hardcode path na.
+Next.js client installed at `apps/web` (TypeScript/Tailwind/App Router/src-dir). Images/logos copied to `apps/web/public/images/` with meaningful names — full list in `dosc/design/IMAGE_NAMES.md`. Use `/images/hero-banquora-buffet.jpg` hero, `/images/logo-banquora-light.png` navbar, `/images/logo-banquora-dark.png` sidebar/footer, `/images/auth-banquora-bg.png` auth pages. Do not use Stitch screen.png screenshots as site images.
+Image short name + code name + konta kothay use hobe: `dosc/design/IMAGE_NAMES.md` table. Code-e `import { IMAGES } from "@/lib/images"` kore `IMAGES.hero`, `IMAGES.logoLight`, `IMAGES.weddingBiryani` evabe use koro, hardcode path na.
 Install rule: Antigravity installs client packages itself (better-auth, framer-motion, lucide-react, sonner, recharts, zod/react-hook-form as needed — full list in ANTIGRAVITY_START.md), verifies build, reports. Owner does not run install commands.
+
+
+## Monorepo paths (updated 2026-12-24)
+Project: `C:\projects\banquora` Turborepo. Client `apps/web` (Next.js, app/ + components/ + lib/ at app root, no src/). Express server to create `apps/server`. Docs `dosc/` (user spelling). Images go `apps/web/public/images/`, code names `apps/web/lib/images.ts` (`@/lib/images`). Screens `dosc/BANQUORA-UI.fig`. Requirements: `dosc/requirements/CLIENT_REQUIREMENTS.md`. Do not use old ass-10/FEASTORA/client/server paths.

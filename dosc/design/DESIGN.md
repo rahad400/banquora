@@ -3,7 +3,7 @@
 Brand: **BANQUORA** — Where Every Event Becomes a Banquet. Worldwide premium catering.
 Design source: Google Stitch https://stitch.google.com/projects/10493662473272816899 (34 screens + 404).
 Audit: `DESIGN_AUDIT_2026-12-23.md` in this folder. Assets: `images-logos/` in this folder.
-Root `AGENTS.md` overrides older FEASTORA design text.
+`dosc/AGENTS.md` overrides older FEASTORA design text.
 
 ## Final palette (Stitch, confirmed by owner)
 - Deep Burgundy: primary, sidebar, headings accent, primary buttons — approx #4A1220 / #6D1A2D family, match Stitch screens
@@ -48,4 +48,4 @@ Prices shown $12/$20/$32/$45 per guest, filter $10-$50, totals = price x guests 
 Payment wording generic Card Payment / Secure Checkout, pay after completion, no gateway name, no advance.
 
 ## Assets update 2026-12-23
-Final image files live in `client/public/images/` (list: IMAGE_NAMES.md there). Hero = hero-banquora-buffet.jpg. Logo dark/light PNG there. Overview reference images are not site assets.
+Final image files live in `apps/web/public/images/` (list: IMAGE_NAMES.md there). Hero = hero-banquora-buffet.jpg. Logo dark/light PNG there. Overview reference images are not site assets.

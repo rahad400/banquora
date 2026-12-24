@@ -1,21 +1,23 @@
-# BANQUORA Documentation Index
+# BANQUORA — Docs Index (dosc)
 
-> **Where Every Event Becomes a Banquet.**
+Brand **BANQUORA** — "Where Every Event Becomes a Banquet". Worldwide premium catering platform, Assignment 10 (CAT_0015 CaterPro; BANQUORA is the final brand, CaterPro/FEASTORA are old names never used in UI/code).
+Project: `C:\projects\banquora` Turborepo — client `apps/web`, Express server `apps/server` (to create), docs `dosc/`.
 
-Brand is **BANQUORA** (worldwide catering, Assignment 10). FEASTORA/CaterPro are old names — folder name on disk is legacy. Final decisions in root `AGENTS.md` override any old FEASTORA text, prices, or colors in older docs.
+**Start here (Antigravity):** `dosc/AGENTS.md` -> `dosc/guides/ANTIGRAVITY_START.md` -> `dosc/requirements/CLIENT_REQUIREMENTS.md` -> `dosc/design/DESIGN_AUDIT_2026-12-23.md`
 
-**Start here for Antigravity:** `AGENTS.md` -> `docs/guides/ANTIGRAVITY_START.md` -> `docs/design/DESIGN_AUDIT_2026-12-23.md`
+## Structure
+- `AGENTS.md` — final decisions, overrides everything older
+- `BANQUORA-UI.fig` — 34 screens (image frames, 8.1MB, Antigravity-friendly)
+- `architecture/ARCHITECTURE.md` — stack, roles, lifecycle, collections, API, routes
+- `backend/BACKEND.md` — Express server (apps/server), RBAC, booking/payment rules
+- `design/DESIGN.md` — colors, typography, components
+- `design/DESIGN_AUDIT_2026-12-23.md` — 34-screen audit, fix-before-code list
+- `design/IMAGE_NAMES.md` — image short name + code name + where used
+- `frontend/FRONTEND.md` — Next.js client (apps/web), routes, forms, pricing display
+- `google-stitch/STITCH_UI_PROMPTS.md` — Stitch screen prompts (reference)
+- `guides/ANTIGRAVITY_START.md` — read order, build order, install rule, package lists
+- `guides/CODE_START_PLAN.md` — code start plan
+- `project-overview/CLIENT_OVERVIEW_PROMPT.md` — brand/audience/pages overview
+- `requirements/CLIENT_REQUIREMENTS.md` — full Assignment 10 requirements + final overrides
 
-| Folder | Purpose | Documents |
-|---|---|---|
-| `project-overview/` | Product vision / overview prompt | CLIENT_OVERVIEW_PROMPT.md (old brand text, see AGENTS.md) |
-| `requirements/` | Assignment 10 requirements | CLIENT_REQUIREMENTS.md (apply AGENTS.md overrides) |
-| `architecture/` | System architecture | ready |
-| `frontend/` | Client notes | ready |
-| `backend/` | API / DB / auth | ready |
-| `design/` | Brand, audit, assets | DESIGN_AUDIT_2026-12-23.md, images-logos/ |
-| `google-stitch/` | Stitch prompts (screens already generated) | STITCH_UI_PROMPTS.md |
-| `guides/` | Start / plan | ANTIGRAVITY_START.md, CODE_START_PLAN.md |
-
-Stitch project (34 screens + 404): https://stitch.google.com/projects/10493662473272816899
-Final: burgundy/cream/gold, Catering Services navbar, dark toggle, $12/$20/$32/$45 per guest, filter $10-$50, no advance payment (pay after completion), generic Card Payment UI, upload fields, package cards PC3/tablet2/phone1, small cards 4/3/2.
+Final decisions in `dosc/AGENTS.md` override any old FEASTORA text, BDT prices, or colors anywhere.

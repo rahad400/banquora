@@ -2,7 +2,7 @@
 
 Server code lives in its own repo/folder (e.g. banquora-server), NOT in docs. This file is instructions for building it.
 Stack: Express.js + TypeScript + MongoDB. Auth: BetterAuth on client + JWT verify on server.
-Root AGENTS.md overrides older FEASTORA/BDT text. Architecture: docs/architecture/ARCHITECTURE.md
+dosc/AGENTS.md overrides older FEASTORA/BDT text. Architecture: dosc/architecture/ARCHITECTURE.md
 
 ## Code rules
 - Simple readable TypeScript, explicit types (Request/Response/next, interfaces for documents), no any, no @ts-ignore.
@@ -41,4 +41,8 @@ PORT, MONGODB_URI, JWT_SECRET, CLIENT_URL, BETTER_AUTH_URL/SECRET (if shared), G
 Deploy Vercel server, production no CORS/404/504, health GET / returns ok. 12 meaningful server commits. Typecheck/build pass, test every role flow live after deploy.
 
 ## Install rule
-Antigravity creates server/ if missing and installs all server packages itself (express, cors, dotenv, mongodb/mongoose one only, jsonwebtoken, zod, stripe, Gemini SDK, multer, rate-limit + TypeScript dev types — full list in docs/guides/ANTIGRAVITY_START.md), verifies build/health route, reports list. Owner only fills .env secrets himself.
+Antigravity creates apps/server/ if missing and installs all server packages itself (express, cors, dotenv, mongodb/mongoose one only, jsonwebtoken, zod, stripe, Gemini SDK, multer, rate-limit + TypeScript dev types — full list in dosc/guides/ANTIGRAVITY_START.md), verifies build/health route, reports list. Owner only fills .env secrets himself.
+
+
+## Monorepo paths (updated 2026-12-24)
+Project: `C:\projects\banquora` Turborepo. Client `apps/web` (Next.js, app/ + components/ + lib/ at app root, no src/). Express server to create `apps/server`. Docs `dosc/` (user spelling). Images go `apps/web/public/images/`, code names `apps/web/lib/images.ts` (`@/lib/images`). Screens `dosc/BANQUORA-UI.fig`. Requirements: `dosc/requirements/CLIENT_REQUIREMENTS.md`. Do not use old ass-10/FEASTORA/client/server paths.

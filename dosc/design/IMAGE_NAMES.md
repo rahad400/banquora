@@ -1,7 +1,7 @@
 # BANQUORA — Image Short Name, Code Name, Kothay Use Hobe
 
-File location: `client/public/images/` — code-e path `/images/<file>`.
-Code name use korte chaile `client/src/lib/images.ts` theke import koro: `import { IMAGES } from "@/lib/images"` tarpor `IMAGES.hero`, `IMAGES.logoLight` ityadi. Hardcode path na likhe code name use koro, pore file bodlale ek jaygay bodlabe.
+File location: `apps/web/public/images/` — code-e path `/images/<file>`.
+Code name use korte chaile `apps/web/lib/images.ts` theke import koro: `import { IMAGES } from "@/lib/images"` tarpor `IMAGES.hero`, `IMAGES.logoLight` ityadi. Hardcode path na likhe code name use koro, pore file bodlale ek jaygay bodlabe.
 Niyom: prottek page-e alada relevant image, same image bar bar na. Screen.png screenshot site-e use na.
 
 | Short Name | Code Name | File | Kothay Use Hobe |
