@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Menu } from "lucide-react"
+import { motion } from "motion/react"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
 import {
   Sheet,
@@ -24,13 +25,24 @@ interface NavItem {
 const NAV_LINKS: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/packages" },
-  { label: "About Us", href: "/about" },
+  { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ]
 
 export function Navbar() {
   const pathname = usePathname()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false)
+  const [isScrolled, setIsScrolled] = React.useState(false)
+
+  React.useEffect(() => {
+    function handleScroll() {
+      setIsScrolled(window.scrollY > 12)
+    }
+
+    handleScroll()
+    window.addEventListener("scroll", handleScroll, { passive: true })
+    return () => window.removeEventListener("scroll", handleScroll)
+  }, [])
 
   function isActiveLink(href: string): boolean {
     if (href === "/") {
@@ -44,7 +56,14 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur-xs supports-backdrop-filter:bg-background/90">
+    <header
+      className={cn(
+        "sticky top-0 z-40 w-full border-b border-border transition-[background-color,box-shadow] duration-200",
+        isScrolled
+          ? "bg-background/90 shadow-xs backdrop-blur-md"
+          : "bg-background"
+      )}
+    >
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <BrandLogo />
 
@@ -60,13 +79,20 @@ export function Navbar() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative py-1 text-[15px] font-medium transition-colors",
+                  "relative py-1 text-[15px] font-medium transition-colors duration-200",
                   active
-                    ? "font-semibold text-[#541C2C] after:absolute after:inset-x-0 after:-bottom-1 after:h-[2px] after:bg-[#541C2C] dark:text-[#D4B05E] dark:after:bg-[#D4B05E]"
+                    ? "font-semibold text-[#541C2C] dark:text-[#D4B05E]"
                     : "text-[#3F3633] hover:text-[#541C2C] dark:text-[#E5DACF] dark:hover:text-[#D4B05E]"
                 )}
               >
                 {item.label}
+                {active && (
+                  <motion.span
+                    layoutId="navbar-active-underline"
+                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute inset-x-0 -bottom-1 h-[2px] bg-[#541C2C] dark:bg-[#D4B05E]"
+                  />
+                )}
               </Link>
             )
           })}
@@ -78,7 +104,7 @@ export function Navbar() {
             href="/login"
             className={cn(
               buttonVariants({ variant: "outline" }),
-              "h-10 rounded-lg border-border bg-white px-5 text-sm font-semibold text-[#541C2C] hover:bg-secondary/60 hover:text-[#541C2C] dark:bg-card dark:text-[#FAF5ED] dark:hover:bg-secondary"
+              "h-10 rounded-lg border-border bg-white px-5 text-sm font-semibold text-[#541C2C] transition-transform duration-150 hover:bg-secondary/60 hover:text-[#541C2C] active:scale-[0.98] dark:bg-card dark:text-[#FAF5ED] dark:hover:bg-secondary"
             )}
           >
             Login
@@ -87,7 +113,7 @@ export function Navbar() {
             href="/register"
             className={cn(
               buttonVariants({ variant: "default" }),
-              "h-10 rounded-lg bg-[#541C2C] px-6 text-sm font-semibold text-white hover:bg-[#421522] dark:bg-[#7D2940] dark:text-[#FAF5ED] dark:hover:bg-[#91314B]"
+              "h-10 rounded-lg bg-[#541C2C] px-6 text-sm font-semibold text-white transition-transform duration-150 hover:bg-[#421522] active:scale-[0.98] dark:bg-[#7D2940] dark:text-[#FAF5ED] dark:hover:bg-[#91314B]"
             )}
           >
             Register

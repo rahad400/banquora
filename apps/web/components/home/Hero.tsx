@@ -1,6 +1,9 @@
+"use client"
+
 import Image from "next/image"
 import Link from "next/link"
 import { Star } from "lucide-react"
+import { motion } from "motion/react"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { IMAGES } from "@/lib/images"
@@ -10,20 +13,29 @@ const TRUST_HIGHLIGHTS: string[] = [
   "Pay only after completion",
 ]
 
+const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1]
+
 export function Hero() {
   return (
     <section
       aria-label="BANQUORA luxury catering introduction"
       className="relative flex min-h-[560px] w-full items-center overflow-hidden bg-[#3B0F1B] lg:min-h-[640px]"
     >
-      <Image
-        src={IMAGES.hero}
-        alt="Guests enjoying an open luxury banquet buffet served by uniformed BANQUORA catering staff"
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-right md:object-center"
-      />
+      <motion.div
+        initial={{ scale: 1.05 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 1.2, ease: EASE_OUT }}
+        className="absolute inset-0"
+      >
+        <Image
+          src={IMAGES.hero}
+          alt="Guests enjoying an open luxury banquet buffet served by uniformed BANQUORA catering staff"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-right md:object-center"
+        />
+      </motion.div>
 
       <div
         aria-hidden="true"
@@ -32,15 +44,25 @@ export function Hero() {
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <div className="max-w-xl">
-          <p className="mb-5 flex items-center gap-3 text-xs font-medium tracking-[0.18em] text-[#FAF5ED]/90 uppercase">
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.05, ease: EASE_OUT }}
+            className="mb-5 flex items-center gap-3 text-xs font-medium tracking-[0.18em] text-[#FAF5ED]/90 uppercase"
+          >
             <span
               aria-hidden="true"
               className="inline-block h-[1.5px] w-7 bg-[#C9A24B]"
             />
             <span>Premium Catering For Unforgettable Events</span>
-          </p>
+          </motion.p>
 
-          <h1 className="font-serif text-4xl font-bold leading-[1.08] tracking-tight text-[#FAF5ED] sm:text-5xl lg:text-[56px]">
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.14, ease: EASE_OUT }}
+            className="font-serif text-4xl font-bold leading-[1.08] tracking-tight text-[#FAF5ED] sm:text-5xl lg:text-[56px]"
+          >
             Where Every Event
             <span className="mt-1 block">
               Becomes a{" "}
@@ -48,37 +70,64 @@ export function Hero() {
                 Banquet.
               </span>
             </span>
-          </h1>
+          </motion.h1>
 
-          <p className="mt-6 max-w-lg text-base leading-relaxed text-[#FAF5ED]/85 sm:text-[17px]">
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.24, ease: EASE_OUT }}
+            className="mt-6 max-w-lg text-base leading-relaxed text-[#FAF5ED]/85 sm:text-[17px]"
+          >
             Discover vetted culinary houses, transparent per-plate pricing in
             USD, and dedicated event coordination for weddings, executive galas,
             and private celebrations.
-          </p>
+          </motion.p>
 
-          <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center">
-            <Link
-              href="/packages"
-              className={cn(
-                buttonVariants({ variant: "default" }),
-                "h-12 w-full rounded-lg bg-[#CEAD62] px-7 text-sm font-semibold text-[#2A1118] shadow-sm hover:bg-[#D9BA73] sm:w-auto"
-              )}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.34, ease: EASE_OUT }}
+            className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center"
+          >
+            <motion.div
+              whileTap={{ scale: 0.98 }}
+              transition={{ duration: 0.15 }}
+              className="w-full sm:w-auto"
             >
-              Explore Catering Services
-            </Link>
+              <Link
+                href="/packages"
+                className={cn(
+                  buttonVariants({ variant: "default" }),
+                  "h-12 w-full rounded-lg bg-[#CEAD62] px-7 text-sm font-semibold text-[#2A1118] shadow-sm transition-colors duration-200 hover:bg-[#D9BA73] sm:w-auto"
+                )}
+              >
+                Explore Catering Services
+              </Link>
+            </motion.div>
 
-            <Link
-              href="/contact"
-              className={cn(
-                buttonVariants({ variant: "outline" }),
-                "h-12 w-full rounded-lg border-[#FAF5ED]/55 bg-[#2D0C15]/35 px-7 text-sm font-medium text-[#FAF5ED] backdrop-blur-xs hover:bg-[#FAF5ED]/15 hover:text-[#FAF5ED] sm:w-auto"
-              )}
+            <motion.div
+              whileTap={{ scale: 0.98 }}
+              transition={{ duration: 0.15 }}
+              className="w-full sm:w-auto"
             >
-              Become a Catering Partner
-            </Link>
-          </div>
+              <Link
+                href="/contact"
+                className={cn(
+                  buttonVariants({ variant: "outline" }),
+                  "h-12 w-full rounded-lg border-[#FAF5ED]/55 bg-[#2D0C15]/35 px-7 text-sm font-medium text-[#FAF5ED] backdrop-blur-xs transition-colors duration-200 hover:bg-[#FAF5ED]/15 hover:text-[#FAF5ED] sm:w-auto"
+                )}
+              >
+                Become a Catering Partner
+              </Link>
+            </motion.div>
+          </motion.div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-[#FAF5ED]/85 sm:text-[13px]">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.44, ease: EASE_OUT }}
+            className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-[#FAF5ED]/85 sm:text-[13px]"
+          >
             <span className="inline-flex items-center gap-1.5">
               <Star
                 aria-hidden="true"
@@ -96,7 +145,7 @@ export function Hero() {
                 <span>{item}</span>
               </span>
             ))}
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>
