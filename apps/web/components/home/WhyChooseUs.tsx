@@ -80,7 +80,7 @@ export function WhyChooseUs() {
 
             return (
               <Reveal key={feature.title} delay={index * 0.06} y={18}>
-                <article className="h-full rounded-xl border border-border bg-card p-6 transition-all duration-200 hover:-translate-y-1 hover:border-[#C9A24B]/50 hover:shadow-md sm:p-7">
+                <article className="h-full rounded-xl border border-border bg-card p-6 transition-all duration-200 hover:-translate-y-1 hover:border-[#C9A24B]/50 hover:shadow-md active:-translate-y-1 active:border-[#C9A24B]/50 active:shadow-md sm:p-7">
                   <Icon
                     aria-hidden="true"
                     className="size-6 text-[#541C2C] dark:text-[#D4B05E]"
