@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Geist_Mono, Inter, Playfair_Display } from "next/font/google"
 
 import "@workspace/ui/globals.css"
+import { Footer } from "@/components/shared/Footer"
 import { Navbar } from "@/components/shared/Navbar"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@workspace/ui/lib/utils"
@@ -43,10 +44,11 @@ export default function RootLayout({
         fontMono.variable
       )}
     >
-      <body className="min-h-screen bg-background text-foreground">
+      <body className="flex min-h-screen flex-col bg-background text-foreground">
         <ThemeProvider>
           <Navbar />
-          <main>{children}</main>
+          <main className="flex-1">{children}</main>
+          <Footer />
         </ThemeProvider>
       </body>
     </html>

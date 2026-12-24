@@ -27,6 +27,7 @@
   ],
   "dependencies": {
     "better-auth": "^1.7.32",
-    "mongodb": "^7.10.1"
+    "mongodb": "^7.10.1",
+    "motion": "^15.0.3"
   }
 }

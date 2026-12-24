@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200" viewBox="0 0 640 200">
+<rect width="640" height="200" rx="24" fill="#2A0E14"/>
+<g fill="none" stroke="#C9A24B" stroke-width="6" stroke-linecap="round">
+<path d="M70 105 a45 45 0 0 1 90 0"/>
+<line x1="55" y1="112" x2="175" y2="112"/>
+<circle cx="115" cy="52" r="7" fill="#C9A24B"/>
+</g>
+<text x="195" y="100" font-family="Georgia,serif" font-size="52" letter-spacing="4" fill="#FAF3EA">BANQUORA</text>
+<text x="198" y="135" font-family="Arial,sans-serif" font-size="16" letter-spacing="5" fill="#C9A24B">WHERE EVERY EVENT BECOMES A BANQUET</text>
+</svg>
