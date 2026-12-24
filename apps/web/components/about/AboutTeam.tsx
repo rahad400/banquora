@@ -55,7 +55,12 @@ export function AboutTeam() {
 
           <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
             {LEADERSHIP_TEAM.map((member, index) => (
-              <Reveal key={member.name} delay={index * 0.08} y={18}>
+              <Reveal
+              key={member.name}
+              delay={Math.min(index, 5) * 0.06}
+              y={18}
+              className="h-full"
+            >
                 <article className="group h-full overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:border-[#C9A24B]/50 hover:shadow-md active:-translate-y-1 active:border-[#C9A24B]/50 active:shadow-md">
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
                     <Image

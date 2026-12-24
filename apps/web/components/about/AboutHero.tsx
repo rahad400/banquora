@@ -13,9 +13,9 @@ export function AboutHero() {
       className="relative flex min-h-[440px] w-full items-center overflow-hidden bg-[#3B0F1B] md:aspect-[16/9] md:min-h-0"
     >
       <motion.div
-        initial={{ opacity: 0.9 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.7, ease: EASE_OUT }}
+        initial={{ opacity: 0.9, scale: 1.04 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.8, ease: EASE_OUT }}
         className="absolute inset-0"
       >
         <Image

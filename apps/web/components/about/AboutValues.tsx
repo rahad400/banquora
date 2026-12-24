@@ -89,7 +89,12 @@ export function AboutValues() {
               const Icon = item.icon
 
               return (
-                <Reveal key={item.title} delay={index * 0.08} y={18}>
+                <Reveal
+                  key={item.title}
+                  delay={Math.min(index, 5) * 0.06}
+                  y={18}
+                  className="h-full"
+                >
                   <article className="h-full rounded-xl border border-border bg-card p-7 transition-all duration-200 hover:-translate-y-1 hover:border-[#C9A24B]/50 hover:shadow-md active:-translate-y-1 active:border-[#C9A24B]/50 active:shadow-md">
                     <Icon
                       aria-hidden="true"
@@ -132,7 +137,12 @@ export function AboutValues() {
               const Icon = card.icon
 
               return (
-                <Reveal key={card.title} delay={index * 0.08} y={18}>
+                <Reveal
+                  key={card.title}
+                  delay={Math.min(index, 5) * 0.06}
+                  y={18}
+                  className="h-full"
+                >
                   <article className="h-full rounded-xl border border-border bg-card p-7 transition-all duration-200 hover:-translate-y-1 hover:border-[#C9A24B]/50 hover:shadow-md active:-translate-y-1 active:border-[#C9A24B]/50 active:shadow-md">
                     <div className="flex items-center gap-3.5 border-b border-border pb-5">
                       <span

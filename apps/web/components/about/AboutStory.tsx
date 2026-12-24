@@ -23,14 +23,14 @@ export function AboutStory() {
       >
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <Reveal y={20}>
-            <div className="overflow-hidden rounded-2xl border border-border bg-card p-2.5 shadow-sm">
+            <div className="group overflow-hidden rounded-2xl border border-border bg-card p-2.5 shadow-sm">
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl">
                 <Image
                   src={IMAGES.aboutTeam}
                   alt="BANQUORA partner chefs preparing plated courses in a commercial kitchen"
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
+                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 />
               </div>
             </div>
@@ -69,7 +69,7 @@ export function AboutStory() {
           {STATS.map((stat, index) => (
             <Reveal
               key={stat.label}
-              delay={index * 0.07}
+              delay={Math.min(index, 5) * 0.06}
               y={16}
               className="text-center"
             >
