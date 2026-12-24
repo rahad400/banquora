@@ -45,3 +45,18 @@
 - Do not animate every small element; headings, cards, hero, and feedback states are enough.
 - Do not touch `.env` or secrets.
 - After adding animation, run typecheck/build and report what was added and where.
+
+## 3D animation (added 2026-12-25, Rahad's request)
+
+Use 3D in layers, lightest first. Never let 3D slow the site or block content.
+
+1. **CSS 3D tilt (default, everywhere it fits):** package/category cards tilt slightly toward the cursor (rotateX/rotateY max 6deg, perspective 1000px), image inside moves a little more (parallax depth). Reset smoothly on mouse leave. Touch devices: no tilt, normal card.
+2. **Hero depth:** background image slow scale + foreground floating cards (rating / pay-after-completion badges) with gentle float (translateY ±6px, 4-6s ease-in-out infinite alternate) and slight mouse parallax on desktop only.
+3. **Real 3D scene (optional, hero only):** if added, use React Three Fiber (@react-three/fiber + @react-three/drei) with a simple premium object (golden cloche / plate / abstract rings in burgundy-gold), slow rotation, mouse-follow light. Rules:
+   - `dynamic(() => import(...), { ssr: false })` lazy load, never in the main bundle path
+   - Desktop only; mobile/tablet shows the hero image instead
+   - Cap `dpr={[1, 1.5]}`, pause rendering when hero is off-screen or tab hidden
+   - No heavy model files (>1MB), no textures that delay LCP; hero text must render before/independent of 3D
+   - Respect `prefers-reduced-motion`: no 3D motion, static fallback
+4. **Never:** 3D in dashboard/tables/forms, 3D that delays buttons, spinning logos, WebGL on every page, Spline embeds that load third-party scripts on all pages.
+5. Test after adding: mobile load, dark mode, reduced motion, build size report. If Lighthouse performance drops badly, remove the WebGL scene and keep CSS 3D only.

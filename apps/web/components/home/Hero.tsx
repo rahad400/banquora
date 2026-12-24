@@ -1,9 +1,16 @@
 "use client"
 
+import type { PointerEvent as ReactPointerEvent } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Star } from "lucide-react"
-import { motion } from "motion/react"
+import { BadgeCheck, Star } from "lucide-react"
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "motion/react"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { IMAGES } from "@/lib/images"
@@ -16,15 +23,39 @@ const TRUST_HIGHLIGHTS: string[] = [
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 export function Hero() {
+  const reduceMotion = useReducedMotion()
+
+  // Subtle desktop mouse parallax for the floating badges (max ~10px)
+  const mouseX = useMotionValue(0)
+  const mouseY = useMotionValue(0)
+  const springX = useSpring(mouseX, { stiffness: 120, damping: 20, mass: 0.6 })
+  const springY = useSpring(mouseY, { stiffness: 120, damping: 20, mass: 0.6 })
+  const badgeX = useTransform(springX, [-0.5, 0.5], [-10, 10])
+  const badgeY = useTransform(springY, [-0.5, 0.5], [-8, 8])
+
+  function handlePointerMove(event: ReactPointerEvent<HTMLElement>) {
+    if (reduceMotion || event.pointerType !== "mouse") return
+    const rect = event.currentTarget.getBoundingClientRect()
+    mouseX.set((event.clientX - rect.left) / rect.width - 0.5)
+    mouseY.set((event.clientY - rect.top) / rect.height - 0.5)
+  }
+
+  function handlePointerLeave() {
+    mouseX.set(0)
+    mouseY.set(0)
+  }
+
   return (
     <section
       aria-label="BANQUORA luxury catering introduction"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       className="relative flex min-h-[560px] w-full items-center overflow-hidden bg-[#3B0F1B] lg:min-h-[640px]"
     >
       <motion.div
         initial={{ scale: 1.05 }}
         animate={{ scale: 1 }}
-        transition={{ duration: 1.2, ease: EASE_OUT }}
+        transition={{ duration: 0.8, ease: EASE_OUT }}
         className="absolute inset-0"
       >
         <Image
@@ -41,6 +72,60 @@ export function Hero() {
         aria-hidden="true"
         className="absolute inset-0 bg-gradient-to-r from-[#3B0F1B]/95 via-[#4A1423]/80 to-[#4A1423]/25 md:from-[#3B0F1B]/92 md:via-[#4A1423]/72 md:to-[#4A1423]/12"
       />
+
+      {/* Floating glass badges: desktop only, decorative (same info is in the trust row) */}
+      <motion.div
+        aria-hidden="true"
+        style={{ x: reduceMotion ? 0 : badgeX, y: reduceMotion ? 0 : badgeY }}
+        className="pointer-events-none absolute right-10 bottom-12 z-10 hidden flex-col items-end gap-3 lg:flex xl:right-16"
+      >
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={
+            reduceMotion
+              ? { opacity: 1, y: 0 }
+              : { opacity: 1, y: [0, -6, 0], rotate: [-1, 0.5, -1] }
+          }
+          transition={
+            reduceMotion
+              ? { duration: 0.5, delay: 0.6, ease: EASE_OUT }
+              : {
+                  opacity: { duration: 0.5, delay: 0.6, ease: EASE_OUT },
+                  y: { duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1.1 },
+                  rotate: { duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1.1 },
+                }
+          }
+          className="flex items-center gap-2.5 rounded-xl border border-[#FAF5ED]/25 bg-[#2D0C15]/45 px-4 py-3 shadow-lg backdrop-blur-md"
+        >
+          <Star className="size-4 fill-[#C9A24B] text-[#C9A24B]" strokeWidth={2} />
+          <span className="text-sm font-semibold text-[#FAF5ED]">4.9 rating</span>
+          <span className="text-xs text-[#FAF5ED]/75">500+ events</span>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={
+            reduceMotion
+              ? { opacity: 1, y: 0 }
+              : { opacity: 1, y: [0, -6, 0], rotate: [0.5, -1, 0.5] }
+          }
+          transition={
+            reduceMotion
+              ? { duration: 0.5, delay: 0.75, ease: EASE_OUT }
+              : {
+                  opacity: { duration: 0.5, delay: 0.75, ease: EASE_OUT },
+                  y: { duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1.25 },
+                  rotate: { duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1.25 },
+                }
+          }
+          className="mr-10 flex items-center gap-2.5 rounded-xl border border-[#FAF5ED]/25 bg-[#2D0C15]/45 px-4 py-3 shadow-lg backdrop-blur-md"
+        >
+          <BadgeCheck className="size-4 text-[#C9A24B]" strokeWidth={2} />
+          <span className="text-sm font-semibold text-[#FAF5ED]">
+            Pay only after completion
+          </span>
+        </motion.div>
+      </motion.div>
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <div className="max-w-xl">

@@ -15,8 +15,11 @@ export const IMAGES = {
   familyFeast: "/images/package-family-feast.png",
   corporateLunch: "/images/package-corporate-lunch.png",
   gardenParty: "/images/package-garden-party.png",
-  aboutTeam: "/images/about-catering-team.png",
+  aboutTeam: "/images/about-catering-team.jpg",
   aboutService: "/images/about-banquet-service.png",
-  aboutChef: "/images/about-chef-plating.png",
+  aboutChef: "/images/about-chef-plating.jpg",
   aboutSetup: "/images/about-event-setup.png",
+  aboutLeaderTariq: "/images/about-leader-tariq.jpg",
+  aboutLeaderFarhana: "/images/about-leader-farhana.jpg",
+  aboutLeaderSalma: "/images/about-leader-salma.jpg",
 } as const
