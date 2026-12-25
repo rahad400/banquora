@@ -1,58 +1,112 @@
-## AI Coding Guidelines
+# BANQUORA
 
-### 1. UI Library
-- Use **shadcn/ui** as the primary UI component library.
-- Reuse existing shadcn/ui components whenever possible.
-- Do not create custom components when an existing component can do the job.
-- Customize shadcn/ui components when needed.
-- Keep the UI consistent, modern, responsive, and accessible.
+**Where Every Event Becomes a Banquet**
 
-### 2. Reusable Components
-- Create reusable components when they are genuinely needed.
-- Avoid unnecessary component duplication.
-- Keep components small, focused, and easy to understand.
-- Use shared components for UI elements repeated across multiple pages.
-- Do not over-engineer simple UI sections.
+BANQUORA is a premium catering platform for weddings, corporate events, and private celebrations, built for a worldwide audience with transparent USD per-person pricing and pay-after-completion booking.
 
-### 3. Simple Logic
-- Always write beginner-friendly, readable code.
-- Prefer simple solutions over complex abstractions.
-- Avoid unnecessary hooks, functions, conditions, and dependencies.
-- Avoid overcomplicated state management.
-- Use TypeScript with proper types.
-- Never use `any` unless absolutely necessary.
+> This project is the implementation of **Assignment 10 (CAT_0015) — CaterPro Catering Platform**, branded as BANQUORA. The assignment examples use BDT; BANQUORA uses worldwide USD pricing ($12 / $20 / $32 / $45 per person).
 
-### 4. Meaningful Naming
-Use clear, descriptive, and consistent names.
+**Live site:** https://banquora-phi.vercel.app
 
-- **Components:** PascalCase (e.g. `HeroSection.tsx`, `MenuCard.tsx`)
-- **Functions:** camelCase (e.g. `getMenuItems`, `handleSubmit`)
-- **Variables:** camelCase (e.g. `menuItems`, `isLoading`)
-- **Folders:** lowercase and meaningful (e.g. `components`, `menu`, `services`)
-- **Files:** descriptive names that explain their purpose.
+## Features
 
-Avoid unclear names such as `Comp1`, `Data`, `Helper`, `Utils2`, or `temp`.
+### Built
 
-### 5. Project Structure
-- Follow the existing project folder structure.
-- Organize components by feature or purpose.
-- Keep frontend, backend, API, and shared UI code properly separated.
-- Do not create unnecessary folders or files.
+- Premium home page with burgundy / cream / gold identity, dark mode, and motion animations
+- Catering Packages page with search, category filter, USD price filter, and sorting
+- Package details pages with menu highlights, inclusions, and example totals (per-person price x guests)
+- About and Contact pages
+- Customer registration and login (Better Auth email/password + Google), role defaults to `customer`
+- Profile photo upload field (ImgBB) on registration
+- Toast notifications for auth actions
+- Responsive design: package cards PC 3 / tablet 2 / phone 1
 
-### 6. Code Quality
-- Keep code clean, maintainable, and easy to debug.
-- Avoid duplicate code.
-- Do not add unnecessary packages.
-- Preserve existing project functionality.
-- Fix errors without introducing unrelated changes.
-- Do not use `console.log` in final production code.
+### In progress
 
-### 7. AI Development Behavior
-- Inspect existing code before making changes.
-- Follow the installed framework documentation.
-- Understand the existing implementation before editing.
-- Make only necessary changes.
-- Explain important changes briefly.
-- Never overcomplicate code just to make it look professional.
+- Express server (`apps/server`) with JWT role-based access (Customer / Manager / Admin)
+- Customer, Manager, and Admin dashboards
+- Booking flow: Pending -> Confirmed -> Preparation -> In Progress -> Completed -> Pay
+- Card payment after event completion only (Stripe planned; no advance, no partial payment, no manual "Mark as Paid")
+- Gemini AI catering assistant
+- Reviews after completed and paid bookings
 
-**Main Principle:** Build a premium, modern, reusable, and maintainable application using simple logic and meaningful naming. Prioritize readability over unnecessary complexity.
+## Tech Stack
+
+- **Client:** Next.js (App Router), React, TypeScript, Tailwind CSS, shadcn/ui, Motion
+- **Auth:** Better Auth (email/password + Google) with MongoDB adapter
+- **Database:** MongoDB Atlas
+- **Server (planned):** Express.js + MongoDB + JWT RBAC
+- **Payments (planned):** Stripe, pay after completion. The UI shows generic "Secure Checkout / Card Payment" only; test mode will be disclosed here and in the viva if used.
+- **Image uploads:** ImgBB
+- **Monorepo:** Turborepo + npm workspaces
+- **Design:** Google Stitch screens (34 screens), exported frames in `dosc/BANQUORA-UI.fig`
+
+## Project Structure
+
+```text
+banquora/
+  apps/
+    web/          Next.js client (app/, components/, lib/)
+    server/       Express API (planned)
+  packages/
+    ui/           Shared shadcn/ui components and global styles
+    eslint-config/
+    typescript-config/
+  dosc/           Project docs, design audit, requirements, BANQUORA-UI.fig
+  AGENTS.md       Coding and product rules for AI agents / contributors
+```
+
+Coding guidelines live in [`AGENTS.md`](AGENTS.md), not in this README.
+
+## Local Setup
+
+Install dependencies from the project root:
+
+```powershell
+npm install
+```
+
+Create `apps/web/.env.local` with these variable names (values are never committed):
+
+```text
+MONGODB_URI=
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=http://localhost:3000
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+IMGBB_API_KEY=
+```
+
+- `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are optional; without them email sign-up still works and only the Google button is unavailable.
+- `IMGBB_API_KEY` is required only for profile photo upload.
+- MongoDB Atlas Network Access must allow your IP (or `0.0.0.0/0` for assignment deployment).
+
+Run the client:
+
+```powershell
+npm run dev
+```
+
+Then open http://localhost:3000
+
+## Scripts
+
+From the project root (Turborepo):
+
+```powershell
+npm run dev         # start development
+npm run build       # production build
+npm run typecheck   # TypeScript check
+npm run lint        # lint
+```
+
+## Payment Rule
+
+BANQUORA never takes advance or partial payment. A customer pays in full through Secure Checkout only after the event is marked Completed. Reviews unlock after a completed and paid booking.
+
+## Design
+
+- Colors: Deep Burgundy, Warm Cream, Champagne Gold
+- Headings: Playfair Display, Body: Inter
+- Design source: Google Stitch project with 34 screens; frames exported in `dosc/BANQUORA-UI.fig`
+- Navbar label is **Catering Services**; dark mode toggle on public pages

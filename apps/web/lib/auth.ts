@@ -31,16 +31,11 @@ function createAuth() {
     const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET
 
     return betterAuth({
-        database: mongodbAdapter(client.db(), {
+        database: mongodbAdapter(client.db('banquora'), {
             client,
         }),
         secret: process.env.BETTER_AUTH_SECRET,
-        baseURL:
-            process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_BETTER_AUTH_URL,
-        trustedOrigins: [
-            "http://localhost:3000",
-            "https://banquora-phi.vercel.app",
-        ],
+        baseURL: process.env.NEXT_PUBLIC_BETTER_AUTH_URL ?? "http://localhost:3000",
 
         emailAndPassword: {
             enabled: true,
