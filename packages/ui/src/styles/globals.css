@@ -83,13 +83,13 @@
     --chart-4: #D9B86C;
     --chart-5: #3B121E;
     --radius: 0.625rem;
-    --sidebar: #4A1525;
+    --sidebar: #35121E;
     --sidebar-foreground: #FAF5ED;
     --sidebar-primary: #C9A24B;
     --sidebar-primary-foreground: #2D1A1F;
-    --sidebar-accent: #631F33;
+    --sidebar-accent: #541C2C;
     --sidebar-accent-foreground: #FAF5ED;
-    --sidebar-border: rgba(201, 162, 75, 0.2);
+    --sidebar-border: rgba(201, 162, 75, 0.22);
     --sidebar-ring: #C9A24B;
 }
 

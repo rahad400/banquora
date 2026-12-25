@@ -26,16 +26,16 @@ interface NavItem {
 
 const NAV_LINKS: NavItem[] = [
   { label: "Home", href: "/" },
-  { label: "Catering Services", href: "/packages" },
+  { label: " Services", href: "/packages" },
   { label: "About Us", href: "/about" },
-  { label: "Contact", href: "/contact" },
+  { label: "Contact Us", href: "/contact" },
 ]
 
 function getDashboardHref(role?: string | null): string {
   const normalized = role?.toLowerCase()
-  if (normalized === "admin") return "/admin"
-  if (normalized === "manager") return "/manager"
-  return "/dashboard"
+  if (normalized === "admin") return "/dashboard/admin"
+  if (normalized === "manager") return "/dashboard/manager"
+  return "/dashboard/customer"
 }
 
 function getRoleLabel(role?: string | null): string {

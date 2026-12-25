@@ -5,7 +5,14 @@ import { usePathname } from "next/navigation"
 import { Footer } from "./Footer"
 import { Navbar } from "./Navbar"
 
-const HIDDEN_SHELL_PATHS = ["/login", "/register"]
+const HIDDEN_SHELL_PATHS = [
+  "/login",
+  "/register",
+  "/customer",
+  "/dashboard",
+  "/manager",
+  "/admin",
+]
 
 interface PublicShellProps {
   children: React.ReactNode
