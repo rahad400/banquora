@@ -3,8 +3,8 @@ import { Geist_Mono, Inter, Playfair_Display } from "next/font/google"
 
 import "@workspace/ui/globals.css"
 import { MotionProvider } from "@/components/motion/MotionProvider"
-import { Footer } from "@/components/shared/Footer"
-import { Navbar } from "@/components/shared/Navbar"
+import { PublicShell } from "@/components/shared/PublicShell"
+import { ToastProvider } from "@/components/shared/toast"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -48,9 +48,9 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col bg-background text-foreground">
         <ThemeProvider>
           <MotionProvider>
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
+            <ToastProvider>
+              <PublicShell>{children}</PublicShell>
+            </ToastProvider>
           </MotionProvider>
         </ThemeProvider>
       </body>

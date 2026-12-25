@@ -21,7 +21,7 @@ import { ContactForm } from "@/components/contact/ContactForm"
 import { Reveal } from "@/components/motion/Reveal"
 
 export const metadata: Metadata = {
-  title: "Contact Us | BANQUORA",
+  title: "Contact  | BANQUORA",
   description:
     "Reach the BANQUORA event concierge for booking guidance, tasting schedules, or catering partner onboarding.",
 }
@@ -76,7 +76,7 @@ export default function ContactPage() {
     <>
       <section
         aria-labelledby="contact-page-heading"
-        className="w-full border-b border-border bg-[#F3EBDD] py-14 dark:bg-[#211217] lg:py-16"
+        className="w-full border-b border-border bg-[#FAF5ED] py-14 dark:bg-[#211217] sm:py-16 lg:py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-2xl">
@@ -101,10 +101,10 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="w-full bg-[#F3EBDD] py-12 dark:bg-[#211217] sm:py-16 lg:py-20">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="w-full min-w-0 space-y-4 lg:col-span-5">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <section className="w-full bg-[#FAF5ED] py-12 dark:bg-[#211217] sm:py-16 lg:py-20">
+        <div className="mx-auto flex max-w-7xl flex-col items-start gap-8 px-4 sm:px-6 lg:flex-row lg:px-8">
+          <div className="w-full min-w-0 space-y-4 lg:w-2/5 lg:shrink-0">
+            <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
               {CONTACT_CARDS.map((card, index) => {
                 const Icon = card.icon
 
@@ -113,11 +113,11 @@ export default function ContactPage() {
                     <div className="h-full rounded-xl border border-border bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C9A24B]/50 hover:shadow-sm active:-translate-y-0.5">
                       <span
                         aria-hidden="true"
-                        className="flex size-10 items-center justify-center rounded-lg bg-[#F6E3E6] text-[#541C2C] dark:bg-[#2F1921] dark:text-[#D4B05E]"
+                        className="flex size-9 items-center justify-center rounded-lg bg-[#F8ECEE] text-[#541C2C] dark:bg-[#2F1921] dark:text-[#D4B05E]"
                       >
                         <Icon className="size-4" strokeWidth={1.9} />
                       </span>
-                      <p className="mt-3 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+                      <p className="mt-4 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
                         {card.label}
                       </p>
                       {card.href ? (
@@ -139,7 +139,7 @@ export default function ContactPage() {
             </div>
 
             <Reveal delay={0.18} y={16}>
-              <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between">
                 <div>
                   <p className="text-sm font-semibold text-foreground">
                     Follow BANQUORA
@@ -160,9 +160,9 @@ export default function ContactPage() {
                         target="_blank"
                         rel="noreferrer"
                         aria-label={`BANQUORA on ${social.label}`}
-                        className="flex size-11 items-center justify-center rounded-lg border border-border bg-white text-foreground/80 transition-colors hover:border-[#C9A24B] hover:text-[#541C2C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B]/40 dark:bg-background dark:hover:text-[#D4B05E]"
+                        className="flex size-11 items-center justify-center rounded-lg border border-border bg-[#FAF5ED] text-foreground/80 transition-colors hover:border-[#C9A24B] hover:text-[#541C2C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B]/40 dark:bg-background dark:hover:text-[#D4B05E]"
                       >
-                        <SocialIcon aria-hidden="true" className="size-5" />
+                        <SocialIcon aria-hidden="true" className="size-4" />
                       </a>
                     )
                   })}
@@ -179,11 +179,11 @@ export default function ContactPage() {
                   </h2>
                 </div>
                 <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                  Want to list your culinary house on BANQUORA? Write{" "}
+                  Want to list your culinary house on BANQUORA? Select{" "}
                   <strong className="font-semibold text-foreground">
                     Partner Application
                   </strong>{" "}
-                  as the subject in the form, or write to our onboarding desk with your kitchen
+                  in the form or write to our onboarding desk with your kitchen
                   license and sample per-plate menus.
                 </p>
                 <Link
@@ -197,7 +197,7 @@ export default function ContactPage() {
             </Reveal>
           </div>
 
-          <Reveal delay={0.1} y={18} className="w-full min-w-0 lg:col-span-7">
+          <Reveal delay={0.1} y={18} className="w-full min-w-0 lg:flex-1">
             <ContactForm />
           </Reveal>
         </div>
