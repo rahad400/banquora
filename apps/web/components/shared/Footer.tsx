@@ -49,7 +49,7 @@ export function Footer() {
   return (
     <footer className="w-full border-t border-[#C9A24B]/15 bg-[#35121E] text-[#FAF5ED]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <Reveal y={18}>
+        <Reveal y={36} duration={0.7}>
           <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-4">
             <BrandLogo tone="light" />

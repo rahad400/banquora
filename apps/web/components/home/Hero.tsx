@@ -1,31 +1,51 @@
 "use client"
 
+import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Star } from "lucide-react"
-import { motion } from "motion/react"
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "motion/react"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { IMAGES } from "@/lib/images"
 
 const TRUST_HIGHLIGHTS: string[] = [
-  "500+ events catered",
+  "Transparent USD pricing",
   "Pay only after completion",
 ]
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 export function Hero() {
+  const sectionRef = React.useRef<HTMLElement>(null)
+  const reduceMotion = useReducedMotion()
+
+  // Layered parallax copied from the reference animation:
+  // background moves slower than the text while scrolling away.
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  })
+  const backgroundY = useTransform(scrollYProgress, [0, 1], [0, 80])
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, -40])
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.35])
+
   return (
     <section
+      ref={sectionRef}
       aria-label="BANQUORA luxury catering introduction"
       className="relative flex min-h-[560px] w-full items-center overflow-hidden bg-[#3B0F1B] lg:min-h-[640px]"
     >
       <motion.div
-        initial={{ scale: 1.05 }}
+        style={reduceMotion ? undefined : { y: backgroundY }}
+        initial={{ scale: 1.12 }}
         animate={{ scale: 1 }}
-        transition={{ duration: 1.2, ease: EASE_OUT }}
-        className="absolute inset-0"
+        transition={{ duration: 1.4, ease: EASE_OUT }}
+        className="absolute inset-x-0 -inset-y-20"
       >
         <Image
           src={IMAGES.hero}
@@ -42,12 +62,19 @@ export function Hero() {
         className="absolute inset-0 bg-gradient-to-r from-[#3B0F1B]/95 via-[#4A1423]/80 to-[#4A1423]/25 md:from-[#3B0F1B]/92 md:via-[#4A1423]/72 md:to-[#4A1423]/12"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+      <motion.div
+        style={
+          reduceMotion
+            ? undefined
+            : { y: contentY, opacity: contentOpacity }
+        }
+        className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
+      >
         <div className="max-w-xl">
           <motion.p
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.05, ease: EASE_OUT }}
+            transition={{ duration: 0.6, delay: 0.15, ease: EASE_OUT }}
             className="mb-5 flex items-center gap-3 text-xs font-medium tracking-[0.18em] text-[#FAF5ED]/90 uppercase"
           >
             <span
@@ -57,25 +84,37 @@ export function Hero() {
             <span>Premium Catering For Unforgettable Events</span>
           </motion.p>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.14, ease: EASE_OUT }}
-            className="font-serif text-4xl font-bold leading-[1.08] tracking-tight text-[#FAF5ED] sm:text-5xl lg:text-[56px]"
-          >
-            Where Every Event
-            <span className="mt-1 block">
-              Becomes a{" "}
-              <span className="inline-block border-b-[1.5px] border-[#C9A24B] pb-0.5 italic">
-                Banquet.
-              </span>
+          {/* Masked line reveal: each heading line rises from behind a mask. */}
+          <h1 className="font-serif text-4xl font-bold leading-[1.08] tracking-tight text-[#FAF5ED] sm:text-5xl lg:text-[56px]">
+            <span className="block overflow-hidden pb-2 -mb-2">
+              <motion.span
+                initial={{ y: "110%", opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.85, delay: 0.25, ease: EASE_OUT }}
+                className="block"
+              >
+                Where Every Event
+              </motion.span>
             </span>
-          </motion.h1>
+            <span className="mt-1 block overflow-hidden pb-2 -mb-2">
+              <motion.span
+                initial={{ y: "110%", opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.85, delay: 0.37, ease: EASE_OUT }}
+                className="block"
+              >
+                Becomes a{" "}
+                <span className="inline-block border-b-[1.5px] border-[#C9A24B] pb-0.5 italic">
+                  Banquet.
+                </span>
+              </motion.span>
+            </span>
+          </h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.24, ease: EASE_OUT }}
+            transition={{ duration: 0.65, delay: 0.55, ease: EASE_OUT }}
             className="mt-6 max-w-lg text-base leading-relaxed text-[#FAF5ED]/85 sm:text-[17px]"
           >
             Discover vetted culinary houses, transparent per-plate pricing in
@@ -84,9 +123,9 @@ export function Hero() {
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.34, ease: EASE_OUT }}
+            transition={{ duration: 0.65, delay: 0.67, ease: EASE_OUT }}
             className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center"
           >
             <motion.div
@@ -122,32 +161,30 @@ export function Hero() {
             </motion.div>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.44, ease: EASE_OUT }}
-            className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-[#FAF5ED]/85 sm:text-[13px]"
-          >
-            <span className="inline-flex items-center gap-1.5">
-              <Star
-                aria-hidden="true"
-                className="size-3.5 text-[#C9A24B]"
-                strokeWidth={2}
-              />
-              <span>4.9 rating</span>
-            </span>
-
-            {TRUST_HIGHLIGHTS.map((item) => (
-              <span key={item} className="inline-flex items-center gap-3">
-                <span aria-hidden="true" className="text-[#FAF5ED]/45">
-                  &middot;
-                </span>
+          <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-[#FAF5ED]/85 sm:text-[13px]">
+            {TRUST_HIGHLIGHTS.map((item, index) => (
+              <motion.span
+                key={item}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.55,
+                  delay: 0.8 + index * 0.1,
+                  ease: EASE_OUT,
+                }}
+                className="inline-flex items-center gap-3"
+              >
+                {index > 0 && (
+                  <span aria-hidden="true" className="text-[#FAF5ED]/45">
+                    &middot;
+                  </span>
+                )}
                 <span>{item}</span>
-              </span>
+              </motion.span>
             ))}
-          </motion.div>
+          </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   )
 }

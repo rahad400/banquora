@@ -58,7 +58,7 @@ export function HowItWorks() {
             <li key={step.number}>
               <Reveal
                 delay={index * 0.08}
-                y={18}
+                y={36}
                 className="border-t-[1.5px] border-[#C9A24B] pt-6"
               >
                 <span

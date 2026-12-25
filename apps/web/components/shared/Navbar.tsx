@@ -56,7 +56,10 @@ export function Navbar() {
   }
 
   return (
-    <header
+    <motion.header
+      initial={{ opacity: 0, y: -24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
         "sticky top-0 z-40 w-full border-b border-border transition-[background-color,box-shadow] duration-200",
         isScrolled
@@ -196,6 +199,6 @@ export function Navbar() {
           </Sheet>
         </div>
       </div>
-    </header>
+    </motion.header>
   )
 }

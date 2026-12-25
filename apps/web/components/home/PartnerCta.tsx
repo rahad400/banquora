@@ -28,7 +28,7 @@ export function PartnerCta() {
           </p>
         </Reveal>
 
-        <Reveal delay={0.1} y={16} className="w-full shrink-0 sm:w-auto">
+        <Reveal delay={0.18} y={28} className="w-full shrink-0 sm:w-auto">
           <Link
             href="/contact"
             className={cn(
