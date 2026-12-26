@@ -7,7 +7,11 @@
 // - deletePackage    -> manager dashboard package list (delete button)
 
 import { apiFetch } from "../api"
-import type { CateringPackage, PackageQuery } from "../api-types"
+import type {
+  CateringPackage,
+  PackageMenuItem,
+  PackageQuery,
+} from "../api-types"
 
 // Form theke asha package data (id/date server banabe)
 export interface PackageFormData {
@@ -16,8 +20,10 @@ export interface PackageFormData {
   description: string
   pricePerPerson: number
   minGuests: number
-  maxGuests: number
+  maxGuests?: number
   image: string
+  additionalInfo?: string
+  menuItems: PackageMenuItem[]
   menuHighlights: string[]
   includes: string[]
 }

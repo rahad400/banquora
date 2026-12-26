@@ -15,11 +15,19 @@ export type BookingStatus =
   | "Preparation"
   | "In Progress"
   | "Completed"
+  | "Rejected"
   | "Cancelled"
 
 // Payment shudhu booking Completed howar pore.
 // Age theke taka neya jabe na (pay-after-completion rule).
 export type PaymentStatus = "Unpaid" | "Paid"
+
+export interface PackageMenuItem {
+  name: string
+  category: string
+  shortDescription: string
+  photo?: string
+}
 
 export interface CateringPackage {
   _id: string
@@ -29,8 +37,11 @@ export interface CateringPackage {
   // USD per person. BANQUORA tier: 12 / 20 / 32 / 45
   pricePerPerson: number
   minGuests: number
-  maxGuests: number
+  maxGuests?: number
   image: string
+  status?: "Available" | "Paused"
+  additionalInfo?: string
+  menuItems?: PackageMenuItem[]
   menuHighlights: string[]
   includes: string[]
   // Je manager package-ta baniyeche tar user id
@@ -44,11 +55,13 @@ export interface Booking {
   bookingId: string
   packageId: string
   packageName: string
+  eventType?: string
   customerId: string
   customerName: string
   customerEmail: string
   managerId: string
   eventDate: string
+  venue?: string
   guests: number
   pricePerPerson: number
   // totalPrice = pricePerPerson x guests (server hisab kore dibe)
