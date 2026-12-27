@@ -5,7 +5,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, ExternalLink, MapPin } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { useToast } from "@/components/shared/toast"
 import type { Booking, BookingStatus, CateringService } from "@/lib/api-types"
@@ -526,6 +526,47 @@ export function ManagerBookingDetails({ bookingId }: { bookingId: string }) {
                 Checkout after the event is completed.
               </p>
             </div>
+          </section>
+
+          {/* Customer Location Map */}
+          <section className="rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6">
+            <div className="flex items-center gap-2">
+              <MapPin className="size-5 text-[#541C2C] dark:text-[#C8A46A]" />
+              <h2 className="font-serif text-lg font-bold">Customer Location</h2>
+            </div>
+            <p className="mt-2 text-sm font-medium">
+              {booking.venue || booking.eventLocation || "Location not provided yet"}
+            </p>
+            {typeof booking.eventLat === "number" &&
+            typeof booking.eventLng === "number" ? (
+              <>
+                <iframe
+                  title="Customer event location map"
+                  src={`https://www.openstreetmap.org/export/embed.html?bbox=${booking.eventLng - 0.01}%2C${booking.eventLat - 0.01}%2C${booking.eventLng + 0.01}%2C${booking.eventLat + 0.01}&layer=mapnik&marker=${booking.eventLat}%2C${booking.eventLng}`}
+                  className="mt-4 h-56 w-full rounded-xl border border-border"
+                  loading="lazy"
+                />
+                <a
+                  href={`https://www.openstreetmap.org/?mlat=${booking.eventLat}&mlon=${booking.eventLng}#map=15/${booking.eventLat}/${booking.eventLng}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#541C2C] underline underline-offset-4 dark:text-[#C8A46A]"
+                >
+                  Open in OpenStreetMap
+                  <ExternalLink className="size-4" />
+                </a>
+              </>
+            ) : booking.venue || booking.eventLocation ? (
+              <a
+                href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(booking.venue || booking.eventLocation || "")}`}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#541C2C] underline underline-offset-4 dark:text-[#C8A46A]"
+              >
+                View venue on Map
+                <ExternalLink className="size-4" />
+              </a>
+            ) : null}
           </section>
         </div>
       </div>
