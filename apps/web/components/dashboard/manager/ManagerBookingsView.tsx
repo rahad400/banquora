@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import {
   ClipboardList,
   Clock,
@@ -462,9 +463,14 @@ export function ManagerBookingsView() {
                       {/* Customer */}
                       <td className="px-4 py-4">
                         <div className="flex items-start gap-2.5">
-                          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[#541C2C]/10 text-xs font-semibold text-[#541C2C] dark:bg-[#C9A24B]/15 dark:text-[#D4B05E]">
-                            {getInitials(booking.customerName)}
-                          </span>
+                          {booking.customerImage ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={booking.customerImage} alt={booking.customerName} className="size-8 shrink-0 rounded-full object-cover" />
+                          ) : (
+                            <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[#541C2C]/10 text-xs font-semibold text-[#541C2C] dark:bg-[#C9A24B]/15 dark:text-[#D4B05E]">
+                              {getInitials(booking.customerName)}
+                            </span>
+                          )}
                           <div className="min-w-0">
                             <p className="font-semibold leading-snug text-foreground">
                               {booking.customerName}
@@ -542,13 +548,12 @@ export function ManagerBookingsView() {
                               Accept
                             </button>
                           ) : (
-                            <button
-                              type="button"
-                              onClick={() => setSelectedBooking(booking)}
+                            <Link
+                              href={`/dashboard/manager/bookings/${booking._id}`}
                               className="inline-flex h-7 shrink-0 items-center rounded-lg border border-border bg-background px-2.5 text-xs font-semibold whitespace-nowrap text-foreground transition-colors hover:border-[#C9A24B]"
                             >
                               View Details
-                            </button>
+                            </Link>
                           )}
 
                           <div className="relative" data-booking-menu>
@@ -570,16 +575,13 @@ export function ManagerBookingsView() {
 
                             {isMenuOpen && (
                               <div className="absolute right-0 top-9 z-20 w-40 rounded-xl border border-border bg-popover p-1.5 text-left shadow-lg">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenMenuId(null)
-                                    setSelectedBooking(booking)
-                                  }}
+                                <Link
+                                  href={`/dashboard/manager/bookings/${booking._id}`}
+                                  onClick={() => setOpenMenuId(null)}
                                   className="flex w-full items-center rounded-lg px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
                                 >
                                   View Details
-                                </button>
+                                </Link>
                                 {isPending && (
                                   <button
                                     type="button"

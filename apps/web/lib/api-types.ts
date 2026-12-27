@@ -70,6 +70,9 @@ export interface Booking {
   category?: string
   customerId: string
   customerEmail: string
+  // Server customer user theke enrich kore (avatar photo thakle)
+  customerImage?: string
+  customerSince?: string
   managerId?: string
   managerEmail?: string
   eventDate: string

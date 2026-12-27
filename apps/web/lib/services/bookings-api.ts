@@ -24,7 +24,7 @@ function mapBooking(booking: Booking): Booking {
     guests: booking.totalGuests,
     totalPrice: booking.totalAmount,
     packageName: booking.serviceName,
-    customerName: booking.customerEmail,
+    customerName: booking.customerName || booking.customerEmail,
     venue: booking.eventLocation,
     eventType: booking.category,
   }
@@ -67,7 +67,7 @@ export async function updateBookingStatus(id: string, status: BookingStatus) {
   // -> In Progress -> Completed. Ulta-palta order server atkabe.
   const booking = await apiFetch<Booking>(`/api/bookings/${id}/status`, {
     method: "PATCH",
-    body: { status },
+    body: { bookingStatus: status },
   })
   return mapBooking(booking)
 }
