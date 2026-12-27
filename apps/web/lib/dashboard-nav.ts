@@ -117,9 +117,10 @@ export const DASHBOARD_PORTALS: Record<DashboardRole, DashboardPortalConfig> = {
       },
       {
         label: "Business Profile",
-        href: "/dashboard/manager/profile",
+        href: "/dashboard/manager/business-profile",
         icon: Store,
       },
+      { label: "Profile", href: "/dashboard/manager/profile", icon: User },
     ],
     footerCard: {
       title: "BANQUORA",
