@@ -9,16 +9,13 @@ import {
   Home,
   Loader2,
   LogOut,
-  Search,
   User,
-  X,
 } from "lucide-react"
 import { SidebarTrigger } from "@workspace/ui/components/sidebar"
 import { cn } from "@workspace/ui/lib/utils"
 import { ThemeToggle } from "@/components/shared/ThemeToggle"
 import { useToast } from "@/components/shared/toast"
 import { signOut } from "@/lib/auth-client"
-import { useQueryFilters } from "@/lib/use-query-filters"
 import type { DashboardPortalConfig } from "@/lib/dashboard-nav"
 
 export interface DashboardUser {
@@ -87,32 +84,18 @@ export function DashboardHeader({ config, user }: DashboardHeaderProps) {
   const router = useRouter()
   const toast = useToast()
 
-  // Header search-o URL query-te thake: ?search=... (page filter-er sathe sync)
-  const { values: filters, setValue: setFilter } = useQueryFilters({
-    search: "",
-  })
-  const searchValue = filters.search
-  const setSearchValue = (value: string) => setFilter("search", value)
-  const [isMobileSearchOpen, setIsMobileSearchOpen] = React.useState(false)
   const [isUserMenuOpen, setIsUserMenuOpen] = React.useState(false)
   const [isNotificationsOpen, setIsNotificationsOpen] = React.useState(false)
   const [isSigningOut, setIsSigningOut] = React.useState(false)
 
   const userMenuRef = React.useRef<HTMLDivElement>(null)
   const notificationsRef = React.useRef<HTMLDivElement>(null)
-  const mobileSearchInputRef = React.useRef<HTMLInputElement>(null)
 
   React.useEffect(() => {
     setIsUserMenuOpen(false)
     setIsNotificationsOpen(false)
-    setIsMobileSearchOpen(false)
   }, [pathname])
 
-  React.useEffect(() => {
-    if (isMobileSearchOpen) {
-      mobileSearchInputRef.current?.focus()
-    }
-  }, [isMobileSearchOpen])
 
   React.useEffect(() => {
     if (!isUserMenuOpen && !isNotificationsOpen) return
@@ -174,44 +157,9 @@ export function DashboardHeader({ config, user }: DashboardHeaderProps) {
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <SidebarTrigger className="size-9 shrink-0 rounded-lg border border-border bg-background text-foreground hover:bg-secondary/70" />
 
-          <div className="relative hidden max-w-md flex-1 sm:block">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            />
-            <input
-              type="search"
-              value={searchValue}
-              onChange={(event) => setSearchValue(event.target.value)}
-              placeholder={config.searchPlaceholder}
-              aria-label={config.searchPlaceholder}
-              className="h-9 w-full rounded-lg border border-border bg-background pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-[#C9A24B] focus:outline-none focus:ring-2 focus:ring-[#C9A24B]/20"
-            />
-          </div>
         </div>
 
         <div className="flex items-center gap-2 sm:gap-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              setIsMobileSearchOpen((prev) => !prev)
-              setIsNotificationsOpen(false)
-              setIsUserMenuOpen(false)
-            }}
-            aria-label={isMobileSearchOpen ? "Close search" : "Open search"}
-            aria-expanded={isMobileSearchOpen}
-            className={cn(
-              "inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B] sm:hidden",
-              isMobileSearchOpen &&
-                "border-[#C9A24B] bg-[#541C2C]/10 text-[#541C2C] dark:text-[#D4B05E]"
-            )}
-          >
-            {isMobileSearchOpen ? (
-              <X aria-hidden="true" className="size-4" />
-            ) : (
-              <Search aria-hidden="true" className="size-4" />
-            )}
-          </button>
 
           <div ref={notificationsRef} className="relative">
           <button
@@ -334,35 +282,6 @@ export function DashboardHeader({ config, user }: DashboardHeaderProps) {
       </div>
       </div>
 
-      {isMobileSearchOpen && (
-        <div className="border-t border-border bg-card px-4 py-2.5 sm:hidden">
-          <div className="relative">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            />
-            <input
-              ref={mobileSearchInputRef}
-              type="search"
-              value={searchValue}
-              onChange={(event) => setSearchValue(event.target.value)}
-              placeholder={config.searchPlaceholder}
-              aria-label={config.searchPlaceholder}
-              className="h-10 w-full rounded-lg border border-border bg-background pr-9 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-[#C9A24B] focus:outline-none focus:ring-2 focus:ring-[#C9A24B]/20"
-            />
-            {searchValue && (
-              <button
-                type="button"
-                onClick={() => setSearchValue("")}
-                aria-label="Clear search"
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:text-foreground"
-              >
-                <X aria-hidden="true" className="size-3.5" />
-              </button>
-            )}
-          </div>
-        </div>
-      )}
     </header>
   )
 }
