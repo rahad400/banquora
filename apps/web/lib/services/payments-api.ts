@@ -12,9 +12,14 @@ interface CheckoutResult {
   amount: number
 }
 
-interface VerifyResult {
+export interface VerifyResult {
   message: string
   bookingId: string
+  // Success page-e dekhanor details (server verify kore pathay)
+  bookingCode?: string
+  packageName?: string
+  customerName?: string
+  customerEmail?: string
   paymentStatus: "Paid"
   amount?: number
   transactionId?: string

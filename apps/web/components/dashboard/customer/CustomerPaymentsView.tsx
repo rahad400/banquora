@@ -16,7 +16,6 @@ import { getMyBookings } from "@/lib/services/bookings-api"
 import {
   createPaymentCheckout,
   getMyPayments,
-  verifyPayment,
 } from "@/lib/services/payments-api"
 
 function formatUsd(amount: number): string {
@@ -70,31 +69,14 @@ export function CustomerPaymentsView() {
     void loadData()
   }, [loadData])
 
-  // Checkout theke fire ashle age verify, tarpor list refresh.
+  // Purono link-e session_id niye ashle success page-e pathao,
+  // sekhanei verify + receipt details dekhabe.
   React.useEffect(() => {
     if (!sessionId) return
-    let cancelled = false
-    verifyPayment(sessionId)
-      .then(() => {
-        if (cancelled) return
-        toast.success("Payment completed. Thank you!")
-        window.history.replaceState(null, "", "/dashboard/customer/payments")
-        void loadData()
-      })
-      .catch((error: unknown) => {
-        if (cancelled) return
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : "Payment could not be verified yet."
-        )
-      })
-    return () => {
-      cancelled = true
-    }
-    // toast prottek render-e bodlay, tai dependency-te rakha hoy nai
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId, loadData])
+    window.location.replace(
+      `/dashboard/customer/payments/success?session_id=${encodeURIComponent(sessionId)}`
+    )
+  }, [sessionId])
 
   // Manager Completed korle page khola thakleo Pay button asbe:
   // window-te fire ashle / 30 second por por fresh data ano.
