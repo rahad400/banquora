@@ -12,9 +12,9 @@ export default function ManagerBusinessProfilePage() {
   return (
     <div className="space-y-6">
       <DashboardPageHeading
-        eyebrow="Partner Portal"
+        eyebrow="Partner Identity"
         title="Business Profile"
-        description="Your catering business details customers see on your packages."
+        description="Manage your public catering brand details, kitchen address, and contact information shown to customers on BANQUORA."
       />
       <BusinessProfileForm />
     </div>
