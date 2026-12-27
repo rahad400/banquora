@@ -202,7 +202,7 @@ export function CustomerBookingsView() {
   }
 
   const compactButton =
-    "inline-flex h-7 items-center justify-center rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition-colors disabled:opacity-50"
+    "inline-flex h-7 shrink-0 items-center justify-center rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition-colors disabled:opacity-50"
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-5 pb-8">
@@ -395,7 +395,7 @@ export function CustomerBookingsView() {
                       </span>
                     </td>
                     <td className="px-4 py-4">
-                      <div className="flex flex-col items-start gap-1.5">
+                      <div className="flex flex-nowrap items-center gap-1.5">
                         <Link
                           href={`/dashboard/customer/bookings/${booking._id}`}
                           className={cn(
