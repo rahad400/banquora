@@ -6,8 +6,14 @@ import { MongoClient } from "mongodb"
 
 type AuthInstance = ReturnType<typeof createAuth>
 
+// Serverless (Vercel)-e ekta function instance onek request handle kore.
+// Tai client + auth global-e cache kori, jate prottek request-e notun
+// connection na khule. Kintu cache kora client-er topology bondho hoye
+// gele (MongoTopologyClosedError) shei purano client-i bar bar fail kore,
+// tai reset korar bebostha niche ache.
 const globalForAuth = globalThis as typeof globalThis & {
     __banquoraMongoClient?: MongoClient
+    __banquoraMongoConnectPromise?: Promise<MongoClient>
     __banquoraAuth?: AuthInstance
 }
 
@@ -21,9 +27,55 @@ function getMongoClient(): MongoClient {
         throw new Error("Missing MONGODB_URI (or MONGODB_URL) in apps/web/.env")
     }
 
-    const client = new MongoClient(mongoUri)
+    const client = new MongoClient(mongoUri, {
+        // Serverless-er jonno choto pool: beshi connection khulle Atlas
+        // limit-e atke jete pare.
+        maxPoolSize: 5,
+        minPoolSize: 0,
+    })
     globalForAuth.__banquoraMongoClient = client
     return client
+}
+
+// Step 1: connect() ekbar-i chalai, promise-ta cache kori.
+// Ekshathe onek request ashle sobai eki promise-er jonno wait korbe,
+// alada alada connect hobe na.
+export async function ensureMongoConnected(): Promise<MongoClient> {
+    const client = getMongoClient()
+
+    if (!globalForAuth.__banquoraMongoConnectPromise) {
+        globalForAuth.__banquoraMongoConnectPromise = client.connect()
+    }
+
+    try {
+        return await globalForAuth.__banquoraMongoConnectPromise
+    } catch (error) {
+        // Connect fail hole cache clear kori, jate porer request
+        // ekdom notun client diye abar try korte pare.
+        resetAuthCache()
+        throw error
+    }
+}
+
+// Step 2: purano (bondho) client + auth fele dei.
+// Porer getAuth() call-e notun client ar notun auth toiri hobe.
+// Note: ekhane client.close() kori na — bondho topology-te close
+// dorkar nai, ar vul kore live client close korle baki request fail korbe.
+export function resetAuthCache(): void {
+    globalForAuth.__banquoraMongoClient = undefined
+    globalForAuth.__banquoraMongoConnectPromise = undefined
+    globalForAuth.__banquoraAuth = undefined
+}
+
+// Step 3: error-ta topology bondho howar karone kina check kori.
+export function isTopologyClosedError(error: unknown): boolean {
+    const message =
+        error instanceof Error ? error.message : String(error ?? "")
+    return (
+        message.includes("MongoTopologyClosedError") ||
+        message.includes("Topology is closed") ||
+        message.includes("topology was destroyed")
+    )
 }
 
 function createAuth() {
