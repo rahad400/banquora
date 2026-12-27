@@ -20,7 +20,7 @@ type SortOption = "newest" | "price-low" | "price-high" | "guests-low"
 export function ServicesExplorer() {
   const [services, setServices] = React.useState<CateringService[]>([])
   const [search, setSearch] = React.useState("")
-  const [selectedCategories, setSelectedCategories] = React.useState<string[]>(CATEGORIES)
+  const [selectedCategories, setSelectedCategories] = React.useState<string[]>([])
   const [minPrice, setMinPrice] = React.useState(10)
   const [maxPrice, setMaxPrice] = React.useState(50)
   const [sort, setSort] = React.useState<SortOption>("newest")
@@ -56,7 +56,8 @@ export function ServicesExplorer() {
     const text = search.trim().toLowerCase()
     const filtered = services.filter((service) => {
       const matchesSearch = !text || `${service.serviceName} ${service.category} ${service.description}`.toLowerCase().includes(text)
-      const matchesCategory = selectedCategories.includes(service.category)
+      // No category checked means show every category.
+      const matchesCategory = selectedCategories.length === 0 || selectedCategories.includes(service.category)
       const matchesPrice = service.pricePerPerson >= minPrice && service.pricePerPerson <= maxPrice
       return matchesSearch && matchesCategory && matchesPrice
     })
@@ -78,7 +79,7 @@ export function ServicesExplorer() {
     resetPage()
   }
   function resetFilters() {
-    setSearch(""); setSelectedCategories(CATEGORIES); setMinPrice(10); setMaxPrice(50); setSort("newest"); resetPage()
+    setSearch(""); setSelectedCategories([]); setMinPrice(10); setMaxPrice(50); setSort("newest"); resetPage()
   }
 
   const filterCard = (
@@ -157,7 +158,7 @@ export function ServicesExplorer() {
                 </select>
               </label>
             </div>
-            <p className="mt-3 text-xs text-muted-foreground">{selectedCategories.length === CATEGORIES.length ? "All categories" : selectedCategories.join(", ") || "No category"} • ${minPrice} – ${maxPrice} / person</p>
+            <p className="mt-3 text-xs text-muted-foreground">{selectedCategories.length === 0 ? "All categories" : selectedCategories.join(", ")} • ${minPrice} – ${maxPrice} / person</p>
           </div>
 
           {isLoading ? (
