@@ -1,9 +1,8 @@
-import Image from "next/image"
 import Link from "next/link"
-import { Home } from "lucide-react"
+import { Home, Sparkles, UtensilsCrossed } from "lucide-react"
 import { Reveal } from "@/components/motion/Reveal"
 
-// Global 404 page (fig screen 09). Next.js shows this for unknown routes.
+// Global 404 page. Next.js shows this for unknown routes.
 export default function NotFound() {
   return (
     <section className="w-full bg-[#F3EBDD] py-16 dark:bg-[#211217] sm:py-20">
@@ -32,7 +31,7 @@ export default function NotFound() {
               Back to Home
             </Link>
             <Link
-              href="/packages"
+              href="/services"
               className="inline-flex h-11 items-center rounded-lg border border-[#541C2C]/40 bg-card px-5 text-sm font-semibold text-[#541C2C] transition-colors hover:border-[#C9A24B] dark:text-[#D4B05E]"
             >
               Explore Catering Services
@@ -42,10 +41,10 @@ export default function NotFound() {
             <span className="font-semibold tracking-wide text-muted-foreground uppercase">
               Popular right now:
             </span>
-            <Link href="/packages" className="rounded-full border border-border bg-card px-3 py-1.5 font-medium hover:border-[#C9A24B]/60">
+            <Link href="/services" className="rounded-full border border-border bg-card px-3 py-1.5 font-medium hover:border-[#C9A24B]/60">
               Wedding Catering
             </Link>
-            <Link href="/packages" className="rounded-full border border-border bg-card px-3 py-1.5 font-medium hover:border-[#C9A24B]/60">
+            <Link href="/services" className="rounded-full border border-border bg-card px-3 py-1.5 font-medium hover:border-[#C9A24B]/60">
               Corporate Catering
             </Link>
             <Link href="/ai-assistant" className="rounded-full border border-border bg-card px-3 py-1.5 font-medium hover:border-[#C9A24B]/60">
@@ -55,22 +54,18 @@ export default function NotFound() {
         </Reveal>
 
         <Reveal y={16} duration={0.55} delay={0.08}>
-          <div className="overflow-hidden rounded-2xl border border-border bg-card p-2">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
-              <Image
-                src="/images/not-found-cloche.webp"
-                alt="A covered banquet dish being served at a BANQUORA event"
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3">
-              <p className="text-xs font-semibold tracking-wide text-[#7A5432] uppercase dark:text-[#D4B05E]">
-                BANQUORA Culinary Concierge
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Table service ready when you are
+          {/* Simple premium pattern panel, no photo */}
+          <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl border border-[#C9A24B]/40 bg-[#541C2C] dark:bg-[#35121E]">
+            <div aria-hidden="true" className="absolute -top-16 -right-16 size-56 rounded-full border border-[#C9A24B]/30" />
+            <div aria-hidden="true" className="absolute -right-8 -bottom-20 size-64 rounded-full border border-[#C9A24B]/20" />
+            <div aria-hidden="true" className="absolute top-10 left-10 size-24 rounded-full border border-[#FAF5ED]/15" />
+            <div className="relative flex flex-col items-center gap-4 px-6 text-center">
+              <span className="flex size-20 items-center justify-center rounded-full border border-[#C9A24B]/50 bg-[#FAF5ED]/10 text-[#D4B05E]">
+                <UtensilsCrossed aria-hidden="true" className="size-9" />
+              </span>
+              <p className="flex items-center gap-2 font-serif text-2xl font-semibold text-[#FAF5ED]">
+                <Sparkles aria-hidden="true" className="size-5 text-[#D4B05E]" />
+                Where Every Event Becomes a Banquet
               </p>
             </div>
           </div>
