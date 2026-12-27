@@ -3,6 +3,7 @@
 import * as React from "react"
 import Image from "next/image"
 import { CalendarCheck, UtensilsCrossed } from "lucide-react"
+import { motion, useReducedMotion } from "motion/react"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import type {
@@ -43,126 +44,137 @@ function getStageBadgeClass(status: BookingStage): string {
 
 interface ManagerBookingsSectionProps {
   activeConfirmed: ManagerBookingItem[]
-  onAdvanceStage: (bookingId: string) => void
+  updatingId: string | null
+  onAdvanceStage: (booking: ManagerBookingItem) => void
 }
 
 export function ManagerBookingsSection({
   activeConfirmed,
+  updatingId,
   onAdvanceStage,
 }: ManagerBookingsSectionProps) {
+  const reduceMotion = useReducedMotion()
 
   return (
-    <>
-      {/* Upcoming Confirmed Events — grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <p className="text-[11px] font-semibold tracking-wider text-[#8B6A2B] uppercase dark:text-[#D4B05E]">
-              Active Schedule
-            </p>
-            <h2 className="mt-0.5 font-serif text-xl font-bold text-foreground">
-              Upcoming Confirmed Events
-            </h2>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {activeConfirmed.length === 0
-              ? "No upcoming events scheduled"
-              : `Showing ${Math.min(activeConfirmed.length, 3)} of ${activeConfirmed.length} upcoming events`}
+    <section className="min-w-0 space-y-4">
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, delay: 0.22, ease: "easeOut" }}
+        className="flex flex-wrap items-end justify-between gap-2"
+      >
+        <div>
+          <p className="text-[11px] font-semibold tracking-[0.16em] text-[#8B6A2B] uppercase dark:text-[#D4B05E]">
+            Active Schedule
           </p>
+          <h2 className="mt-1 font-serif text-[22px] font-bold text-foreground">
+            Upcoming Confirmed Events
+          </h2>
         </div>
+        <p className="text-xs text-muted-foreground">
+          {activeConfirmed.length === 0
+            ? "No upcoming events scheduled"
+            : `Showing ${Math.min(activeConfirmed.length, 3)} of ${activeConfirmed.length} upcoming events`}
+        </p>
+      </motion.div>
 
-        {activeConfirmed.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {activeConfirmed.slice(0, 3).map((event) => {
-              const total = event.guests * event.pricePerPerson
-              const nextStage = NEXT_STAGE_MAP[event.status]
-              return (
-                <article
-                  key={event.id}
-                  className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xs"
-                >
-                  {event.packageImage ? (
-                    <div className="relative aspect-[16/10] w-full bg-secondary">
-                      <Image
-                        src={event.packageImage}
-                        alt={event.packageName}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover"
-                      />
-                    </div>
-                  ) : (
-                    <div className="flex aspect-[16/10] w-full items-center justify-center bg-secondary text-[#541C2C] dark:text-[#D4B05E]">
-                      <UtensilsCrossed aria-hidden="true" className="size-8" />
-                    </div>
-                  )}
+      {activeConfirmed.length > 0 ? (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {activeConfirmed.slice(0, 3).map((event, index) => {
+            const nextStage = NEXT_STAGE_MAP[event.status]
+            return (
+              <motion.article
+                key={event.id}
+                initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.5,
+                  delay: reduceMotion ? 0 : 0.28 + index * 0.07,
+                  ease: "easeOut",
+                }}
+                whileHover={reduceMotion ? undefined : { y: -4 }}
+                className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#E5D8C8] bg-card shadow-[0_1px_2px_rgba(53,18,30,0.04)] dark:border-border"
+              >
+                {event.packageImage ? (
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-secondary">
+                    <Image
+                      src={event.packageImage}
+                      alt={event.packageName}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex aspect-[16/9] w-full items-center justify-center bg-secondary text-[#541C2C] dark:text-[#D4B05E]">
+                    <UtensilsCrossed aria-hidden="true" className="size-8" />
+                  </div>
+                )}
 
-                  <div className="flex flex-1 flex-col p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs text-muted-foreground">
-                        {event.eventDate}
-                        {event.eventTime ? ` · ${event.eventTime}` : ""}
-                      </span>
-                      <span
-                        className={cn(
-                          "inline-flex shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
-                          getStageBadgeClass(event.status)
-                        )}
-                      >
-                        {event.status}
-                      </span>
-                    </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="min-w-0 text-xs break-words text-muted-foreground">
+                      {event.eventDate}
+                      {event.eventTime ? ` · ${event.eventTime}` : ""}
+                    </span>
+                    <span
+                      className={cn(
+                        "inline-flex shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold",
+                        getStageBadgeClass(event.status)
+                      )}
+                    >
+                      {event.status}
+                    </span>
+                  </div>
 
-                    <h3 className="mt-2 font-serif text-base font-bold text-foreground">
-                      {event.packageName}
-                    </h3>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {event.customerName} · {event.venue}
+                  <h3 className="mt-3 font-serif text-lg leading-snug font-bold break-words text-foreground">
+                    {event.packageName}
+                  </h3>
+                  <p className="mt-1.5 text-[13px] leading-5 break-words text-muted-foreground">
+                    {event.customerName} · {event.venue}
+                  </p>
+
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[#EDE3D6] pt-4 dark:border-border">
+                    <p className="text-[13px] font-semibold text-foreground">
+                      {event.guests} guests · {formatUsd(event.totalAmount)}
                     </p>
 
-                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-border pt-3">
-                      <div>
-                        <p className="text-xs font-semibold text-foreground">
-                          {event.guests} guests · {formatUsd(total)}
-                        </p>
-                        <p className="text-[11px] text-muted-foreground">
-                          {formatUsd(event.pricePerPerson)} / person
-                        </p>
-                      </div>
-
-                      {nextStage && (
+                    {nextStage && (
+                      <motion.div
+                        whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                      >
                         <Button
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => onAdvanceStage(event.id)}
-                          className="h-8 rounded-lg border-border text-xs font-semibold"
+                          disabled={updatingId === event.id}
+                          onClick={() => onAdvanceStage(event)}
+                          className="h-8 rounded-md border-[#D8C7B2] px-3.5 text-xs font-semibold hover:bg-[#FAF5ED] dark:border-border dark:hover:bg-secondary"
                         >
                           Update Stage
                         </Button>
-                      )}
-                    </div>
+                      </motion.div>
+                    )}
                   </div>
-                </article>
-              )
-            })}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center">
-            <span className="inline-flex size-11 items-center justify-center rounded-full bg-secondary text-[#541C2C] dark:text-[#D4B05E]">
-              <CalendarCheck aria-hidden="true" className="size-5" />
-            </span>
-            <p className="mt-3 font-serif text-base font-semibold text-foreground">
-              No confirmed events yet
-            </p>
-            <p className="mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
-              Once you accept booking requests, your confirmed events and
-              preparation stages will appear in this schedule.
-            </p>
-          </div>
-        )}
-      </section>
-
-    </>
+                </div>
+              </motion.article>
+            )
+          })}
+        </div>
+      ) : (
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card px-6 py-10 text-center">
+          <span className="inline-flex size-11 items-center justify-center rounded-full bg-secondary text-[#541C2C] dark:text-[#D4B05E]">
+            <CalendarCheck aria-hidden="true" className="size-5" />
+          </span>
+          <p className="mt-3 font-serif text-base font-semibold text-foreground">
+            No confirmed events yet
+          </p>
+          <p className="mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
+            Once you accept booking requests, your confirmed events and
+            preparation stages will appear in this schedule.
+          </p>
+        </div>
+      )}
+    </section>
   )
 }

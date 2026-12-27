@@ -11,6 +11,17 @@ import {
   UtensilsCrossed,
   Wallet,
 } from "lucide-react"
+import { motion, useReducedMotion } from "motion/react"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@workspace/ui/components/alert-dialog"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { useToast } from "@/components/shared/toast"
@@ -51,11 +62,19 @@ export interface ManagerBookingItem {
   packageImage?: string
   venue: string
   eventDate: string
+  eventDateValue: string
+  createdAt: string
   eventTime?: string
   guests: number
   pricePerPerson: number
+  totalAmount: number
   status: BookingStage
   paymentStatus: PaymentStatus
+}
+
+interface ConfirmAction {
+  booking: ManagerBookingItem
+  nextStatus: BookingStage
 }
 
 const NEXT_STAGE_MAP: Partial<Record<BookingStage, BookingStage>> = {
@@ -110,6 +129,7 @@ function mapBooking(
   booking: Booking,
   imageByServiceId: Map<string, string>
 ): ManagerBookingItem {
+  const guests = booking.guests || booking.totalGuests
   return {
     id: booking._id,
     bookingCode: booking.bookingId,
@@ -118,8 +138,11 @@ function mapBooking(
     packageImage: imageByServiceId.get(booking.serviceId),
     venue: booking.venue || booking.eventLocation || "Location to confirm",
     eventDate: formatEventDate(booking.eventDate),
-    guests: booking.guests || booking.totalGuests,
+    eventDateValue: booking.eventDate,
+    createdAt: booking.createdAt,
+    guests,
     pricePerPerson: booking.pricePerPerson,
+    totalAmount: booking.totalAmount || guests * booking.pricePerPerson,
     status: booking.status || booking.bookingStatus,
     paymentStatus:
       booking.paymentStatus === "Paid"
@@ -135,6 +158,7 @@ function mapBooking(
 export function ManagerOverview() {
   const { data: session } = useSession()
   const toast = useToast()
+  const reduceMotion = useReducedMotion()
   const [businessName, setBusinessName] = React.useState("")
   const [totalPackages, setTotalPackages] = React.useState(0)
   const [totalRevenue, setTotalRevenue] = React.useState(0)
@@ -145,6 +169,8 @@ export function ManagerOverview() {
   const [isLoading, setIsLoading] = React.useState(true)
   const [loadError, setLoadError] = React.useState<string | null>(null)
   const [updatingId, setUpdatingId] = React.useState<string | null>(null)
+  const [confirmAction, setConfirmAction] =
+    React.useState<ConfirmAction | null>(null)
 
   const loadOverview = React.useCallback(async () => {
     setIsLoading(true)
@@ -206,34 +232,49 @@ export function ManagerOverview() {
   }, [loadOverview])
 
   const businessTitle = businessName || session?.user?.name || "Catering Partner"
-  const pendingRequests = bookings.filter((b) => b.status === "Pending")
-  const activeConfirmed = bookings.filter(
-    (b) =>
-      b.status === "Confirmed" ||
-      b.status === "Preparation" ||
-      b.status === "In Progress"
+  const pendingRequests = bookings
+    .filter((booking) => booking.status === "Pending")
+    .sort(
+      (first, second) =>
+        new Date(second.createdAt).getTime() -
+        new Date(first.createdAt).getTime()
+    )
+  const activeConfirmed = bookings
+    .filter(
+      (booking) =>
+        booking.status === "Confirmed" ||
+        booking.status === "Preparation" ||
+        booking.status === "In Progress"
+    )
+    .sort(
+      (first, second) =>
+        new Date(first.eventDateValue).getTime() -
+        new Date(second.eventDateValue).getTime()
+    )
+  const completedEvents = bookings.filter(
+    (booking) => booking.status === "Completed"
   )
-  const completedEvents = bookings.filter((b) => b.status === "Completed")
   const awaitingPayment = completedEvents
-    .filter((b) => b.paymentStatus !== "Paid")
-    .reduce((sum, b) => sum + b.guests * b.pricePerPerson, 0)
+    .filter((booking) => booking.paymentStatus !== "Paid")
+    .reduce((sum, booking) => sum + booking.totalAmount, 0)
 
-  async function changeStatus(
-    bookingId: string,
-    nextStatus: BookingStage,
-    successMessage: string
-  ) {
+  async function changeStatus(action: ConfirmAction) {
     if (updatingId) return
+    const { booking, nextStatus } = action
     const previous = bookings
-    setUpdatingId(bookingId)
-    setBookings((prev) =>
-      prev.map((item) =>
-        item.id === bookingId ? { ...item, status: nextStatus } : item
+    setUpdatingId(booking.id)
+    setBookings((current) =>
+      current.map((item) =>
+        item.id === booking.id ? { ...item, status: nextStatus } : item
       )
     )
     try {
-      await updateBookingStatus(bookingId, nextStatus)
-      toast.success(successMessage)
+      await updateBookingStatus(booking.id, nextStatus)
+      toast.success(
+        nextStatus === "Confirmed"
+          ? "Booking request accepted."
+          : `Event stage updated to ${nextStatus}.`
+      )
     } catch (error) {
       setBookings(previous)
       toast.error(
@@ -247,61 +288,139 @@ export function ManagerOverview() {
   }
 
   const kpiCards = [
-    { label: "Total Packages", value: String(totalPackages), icon: UtensilsCrossed, accent: false },
-    { label: "Booking Requests", value: String(pendingRequests.length), icon: Inbox, accent: false },
-    { label: "Confirmed Bookings", value: String(activeConfirmed.length), icon: CalendarCheck, accent: false },
-    { label: "Completed Events", value: String(completedEvents.length), icon: CheckCircle2, accent: false },
-    { label: "Total Revenue Received", value: formatUsd(totalRevenue), icon: Wallet, accent: false },
-    { label: "Awaiting Payment", value: formatUsd(awaitingPayment), icon: Clock, accent: true },
+    {
+      label: "Total Packages",
+      value: String(totalPackages),
+      icon: UtensilsCrossed,
+      iconClass: "bg-[#541C2C]/8 text-[#541C2C] dark:text-[#E6CB88]",
+      accent: false,
+    },
+    {
+      label: "Booking Requests",
+      value: String(pendingRequests.length),
+      icon: Inbox,
+      iconClass: "bg-[#C9A24B]/18 text-[#7A5A1A] dark:text-[#E6CB88]",
+      accent: false,
+    },
+    {
+      label: "Confirmed Bookings",
+      value: String(activeConfirmed.length),
+      icon: CalendarCheck,
+      iconClass: "bg-[#541C2C]/8 text-[#541C2C] dark:text-[#E6CB88]",
+      accent: false,
+    },
+    {
+      label: "Completed Events",
+      value: String(completedEvents.length),
+      icon: CheckCircle2,
+      iconClass: "bg-[#C9A24B]/18 text-[#7A5A1A] dark:text-[#E6CB88]",
+      accent: false,
+    },
+    {
+      label: "Total Revenue Received",
+      value: formatUsd(totalRevenue),
+      icon: Wallet,
+      iconClass: "bg-[#C9A24B]/18 text-[#7A5A1A] dark:text-[#E6CB88]",
+      accent: false,
+    },
+    {
+      label: "Awaiting Payment",
+      value: formatUsd(awaitingPayment),
+      icon: Clock,
+      iconClass: "bg-[#541C2C]/8 text-[#541C2C] dark:text-[#E6CB88]",
+      accent: true,
+    },
   ]
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold tracking-[0.14em] text-[#8B6A2B] uppercase dark:text-[#D4B05E]">
+    <div className="min-w-0 space-y-7">
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, ease: "easeOut" }}
+        className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+      >
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold tracking-[0.18em] text-[#8B6A2B] uppercase dark:text-[#D4B05E]">
             Catering Partner Overview
           </p>
-          <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="mt-1.5 font-serif text-3xl leading-tight font-bold tracking-tight break-words text-foreground sm:text-4xl">
             {businessTitle}
           </h1>
         </div>
-        <Link
-          href="/dashboard/manager/services/create"
-          className={cn(
-            buttonVariants({ variant: "default" }),
-            "h-10 w-fit gap-2 rounded-lg bg-[#541C2C] px-4 text-sm font-semibold text-white hover:bg-[#421522] dark:bg-[#7D2940] dark:text-[#FAF5ED] dark:hover:bg-[#91314B]"
-          )}
+        <motion.div
+          whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+          className="w-fit shrink-0"
         >
-          <Plus aria-hidden="true" className="size-4" />
-          <span>New Package</span>
-        </Link>
-      </div>
+          <Link
+            href="/dashboard/manager/services/create"
+            className={cn(
+              buttonVariants({ variant: "default" }),
+              "h-11 gap-2 rounded-lg bg-[#541C2C] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#421522] dark:bg-[#7D2940] dark:text-[#FAF5ED] dark:hover:bg-[#91314B]"
+            )}
+          >
+            <Plus aria-hidden="true" className="size-4" />
+            <span>New Package</span>
+          </Link>
+        </motion.div>
+      </motion.div>
 
       {loadError && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">
           <span>{loadError}</span>
-          <button type="button" onClick={() => void loadOverview()} className="font-semibold underline">
+          <button
+            type="button"
+            onClick={() => void loadOverview()}
+            className="font-semibold underline"
+          >
             Retry
           </button>
         </div>
       )}
 
-      <section aria-label="Key metrics" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {kpiCards.map((card) => {
+      <section
+        aria-label="Key metrics"
+        className="grid grid-cols-1 gap-4 min-[430px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4"
+      >
+        {kpiCards.map((card, index) => {
           const Icon = card.icon
           return (
-            <div key={card.label} className="flex flex-col justify-between rounded-2xl border border-border bg-card p-4 shadow-2xs sm:p-5">
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{card.label}</p>
-                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-secondary/70 text-[#541C2C] dark:text-[#D4B05E]">
+            <motion.article
+              key={card.label}
+              initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.45,
+                delay: reduceMotion ? 0 : Math.min(index, 5) * 0.06,
+                ease: "easeOut",
+              }}
+              whileHover={reduceMotion ? undefined : { y: -3 }}
+              className="flex min-h-[112px] min-w-0 flex-col justify-between rounded-xl border border-[#E5D8C8] bg-card p-5 shadow-[0_1px_2px_rgba(53,18,30,0.04)] dark:border-border"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <p className="min-w-0 text-[11px] leading-4 font-semibold tracking-[0.12em] break-words text-muted-foreground uppercase">
+                  {card.label}
+                </p>
+                <span
+                  className={cn(
+                    "inline-flex size-9 shrink-0 items-center justify-center rounded-lg",
+                    card.iconClass
+                  )}
+                >
                   <Icon aria-hidden="true" className="size-4" />
                 </span>
               </div>
-              <p className={cn("mt-4 font-serif text-2xl font-bold tracking-tight sm:text-3xl", card.accent ? "text-[#541C2C] dark:text-[#D4B05E]" : "text-foreground")}>
+              <p
+                className={cn(
+                  "mt-4 font-serif text-[30px] leading-none font-bold tracking-tight break-words",
+                  card.accent
+                    ? "text-[#541C2C] dark:text-[#D4B05E]"
+                    : "text-foreground"
+                )}
+              >
                 {isLoading ? "—" : card.value}
               </p>
-            </div>
+            </motion.article>
           )
         })}
       </section>
@@ -310,19 +429,74 @@ export function ManagerOverview() {
         monthlyRevenue={monthlyRevenue}
         paidRevenue={totalRevenue}
         pendingRequests={pendingRequests}
-        onAcceptBooking={(id) => void changeStatus(id, "Confirmed", "Booking request accepted.")}
+        updatingId={updatingId}
+        onAcceptBooking={(booking) =>
+          setConfirmAction({ booking, nextStatus: "Confirmed" })
+        }
       />
 
       <ManagerBookingsSection
         activeConfirmed={activeConfirmed}
-        onAdvanceStage={(id) => {
-          const booking = bookings.find((item) => item.id === id)
-          const nextStage = booking ? NEXT_STAGE_MAP[booking.status] : undefined
+        updatingId={updatingId}
+        onAdvanceStage={(booking) => {
+          const nextStage = NEXT_STAGE_MAP[booking.status]
           if (nextStage) {
-            void changeStatus(id, nextStage, `Event stage updated to ${nextStage}.`)
+            setConfirmAction({ booking, nextStatus: nextStage })
           }
         }}
       />
+
+      <AlertDialog
+        open={confirmAction !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmAction(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirmAction?.nextStatus === "Confirmed"
+                ? "Accept this booking?"
+                : confirmAction?.nextStatus === "Completed"
+                  ? "Mark event as Completed?"
+                  : `Update stage to ${confirmAction?.nextStatus}?`}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmAction
+                ? confirmAction.nextStatus === "Completed"
+                  ? `${confirmAction.booking.packageName} (${confirmAction.booking.bookingCode}) will be marked Completed. The customer can then pay ${formatUsd(confirmAction.booking.totalAmount)} in full.`
+                  : `${confirmAction.booking.packageName} (${confirmAction.booking.bookingCode}) from ${confirmAction.booking.customerName} will move to ${confirmAction.nextStatus}.`
+                : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              {confirmAction?.booking.status === "Pending"
+                ? "Keep Pending"
+                : "Keep Current Stage"}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={
+                confirmAction !== null &&
+                updatingId === confirmAction.booking.id
+              }
+              onClick={() => {
+                if (!confirmAction) return
+                const action = confirmAction
+                setConfirmAction(null)
+                void changeStatus(action)
+              }}
+              className="bg-[#541C2C] text-white hover:bg-[#6A2438]"
+            >
+              {confirmAction?.nextStatus === "Confirmed"
+                ? "Accept Booking"
+                : confirmAction?.nextStatus === "Completed"
+                  ? "Yes, Mark Completed"
+                  : `Update to ${confirmAction?.nextStatus}`}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
