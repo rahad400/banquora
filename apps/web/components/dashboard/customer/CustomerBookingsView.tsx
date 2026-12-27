@@ -23,7 +23,7 @@ import { createReview } from "@/lib/services/reviews-api"
 
 // Customer My Bookings — Figma layout.
 // Rahad approved changes: package name full wrap (no truncate),
-// action ⋯ dropdown menu (upore package name), pagination 6 per page.
+// action ⋯ center dialog, desktop + mobile (upore package name), pagination 6.
 // Search / tab / sort / page URL query params-e thake.
 
 const PAGE_SIZE = 6
@@ -91,11 +91,10 @@ export function CustomerBookingsView() {
   const [isSearchingMap, setIsSearchingMap] = React.useState(false)
   const [cancelBookingItem, setCancelBookingItem] =
     React.useState<Booking | null>(null)
-  const [openMenu, setOpenMenu] = React.useState<{
-    bookingId: string
-    top: number
-    right: number
-  } | null>(null)
+  // Action dialog — desktop + mobile, screen-er majhkhane center dialog.
+  const [openMenu, setOpenMenu] = React.useState<{ bookingId: string } | null>(
+    null
+  )
 
   const { values: filters, setValue: setFilter, resetFilters } =
     useQueryFilters({ search: "", status: "all", sort: "latest", page: "1" })
@@ -474,19 +473,13 @@ export function CustomerBookingsView() {
                         aria-label={`Actions for ${booking.packageName}`}
                         aria-haspopup="menu"
                         aria-expanded={openMenu?.bookingId === booking._id}
-                        onClick={(event) => {
-                          if (openMenu?.bookingId === booking._id) {
-                            setOpenMenu(null)
-                            return
-                          }
-                          const rect =
-                            event.currentTarget.getBoundingClientRect()
-                          setOpenMenu({
-                            bookingId: booking._id,
-                            top: rect.bottom + 6,
-                            right: window.innerWidth - rect.right,
-                          })
-                        }}
+                        onClick={() =>
+                          setOpenMenu(
+                            openMenu?.bookingId === booking._id
+                              ? null
+                              : { bookingId: booking._id }
+                          )
+                        }
                         className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-background transition-colors hover:border-[#C9A24B] hover:text-[#541C2C] dark:hover:text-[#C9A24B]"
                       >
                         <MoreHorizontal aria-hidden="true" className="size-4" />
@@ -515,17 +508,12 @@ export function CustomerBookingsView() {
                 type="button"
                 aria-label="Close actions menu"
                 onClick={() => setOpenMenu(null)}
-                className="fixed inset-0 z-40 cursor-default bg-black/50 sm:bg-transparent"
+                className="fixed inset-0 z-40 cursor-default bg-black/50"
               />
               <div
                 role="menu"
-                style={
-                  {
-                    "--menu-top": `${openMenu.top}px`,
-                    "--menu-right": `${openMenu.right}px`,
-                  } as React.CSSProperties
-                }
-                className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-border bg-card shadow-xl sm:top-[var(--menu-top)] sm:right-[var(--menu-right)] sm:left-auto sm:w-60 sm:translate-x-0 sm:translate-y-0 sm:rounded-xl"
+                aria-label={`Actions for ${booking.packageName}`}
+                className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-border bg-card shadow-xl"
               >
                 <div className="border-b border-border bg-muted/50 px-3.5 py-3">
                   <p className="font-serif leading-snug font-semibold break-words">
