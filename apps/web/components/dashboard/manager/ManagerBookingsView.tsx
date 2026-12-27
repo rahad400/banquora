@@ -17,6 +17,16 @@ import {
   XCircle,
 } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@workspace/ui/components/alert-dialog"
 import { useToast } from "@/components/shared/toast"
 import { useSession } from "@/lib/auth-client"
 import type { Booking, BookingStatus } from "@/lib/api-types"
@@ -116,6 +126,11 @@ export function ManagerBookingsView() {
   const [selectedBooking, setSelectedBooking] = React.useState<Booking | null>(
     null
   )
+  // Accept/Reject AlertDialog confirm
+  const [confirmAction, setConfirmAction] = React.useState<{
+    booking: Booking
+    nextStatus: "Confirmed" | "Rejected"
+  } | null>(null)
 
   const partnerLabel =
     businessName || session?.user?.name || "Partner Portal"
@@ -167,13 +182,6 @@ export function ManagerBookingsView() {
   ) {
     setActionBookingId(null)
     if (updatingId === booking._id) return
-
-    if (nextStatus === "Rejected") {
-      const confirmed = window.confirm(
-        `Reject booking request ${booking.bookingId} from ${booking.customerName}?`
-      )
-      if (!confirmed) return
-    }
 
     const previous = bookings
     setUpdatingId(booking._id)
@@ -629,10 +637,10 @@ export function ManagerBookingsView() {
               </Link>
               {actionBooking.status === "Pending" && (
                 <>
-                  <button type="button" disabled={updatingId === actionBooking._id} onClick={() => void handleStatusChange(actionBooking, "Confirmed")} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#541C2C] transition-colors hover:bg-muted disabled:opacity-50 dark:text-[#D4B05E]">
+                  <button type="button" disabled={updatingId === actionBooking._id} onClick={() => setConfirmAction({ booking: actionBooking, nextStatus: "Confirmed" })} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#541C2C] transition-colors hover:bg-muted disabled:opacity-50 dark:text-[#D4B05E]">
                     <Check className="size-4" /> Accept Booking
                   </button>
-                  <button type="button" disabled={updatingId === actionBooking._id} onClick={() => void handleStatusChange(actionBooking, "Rejected")} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50 dark:hover:bg-red-950/40">
+                  <button type="button" disabled={updatingId === actionBooking._id} onClick={() => setConfirmAction({ booking: actionBooking, nextStatus: "Rejected" })} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50 dark:hover:bg-red-950/40">
                     <XCircle className="size-4" /> Reject Request
                   </button>
                 </>
@@ -754,7 +762,10 @@ export function ManagerBookingsView() {
                     type="button"
                     disabled={updatingId === selectedBooking._id}
                     onClick={() =>
-                      void handleStatusChange(selectedBooking, "Rejected")
+                      setConfirmAction({
+                        booking: selectedBooking,
+                        nextStatus: "Rejected",
+                      })
                     }
                     className="inline-flex h-10 items-center justify-center rounded-lg border border-red-300 bg-red-50 px-4 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300"
                   >
@@ -764,7 +775,10 @@ export function ManagerBookingsView() {
                     type="button"
                     disabled={updatingId === selectedBooking._id}
                     onClick={() =>
-                      void handleStatusChange(selectedBooking, "Confirmed")
+                      setConfirmAction({
+                        booking: selectedBooking,
+                        nextStatus: "Confirmed",
+                      })
                     }
                     className="inline-flex h-10 items-center justify-center rounded-lg bg-[#541C2C] px-4 text-xs font-semibold text-white hover:bg-[#6A2438] disabled:opacity-50 dark:bg-[#7D2940] dark:hover:bg-[#93324D]"
                   >
@@ -776,6 +790,53 @@ export function ManagerBookingsView() {
           </div>
         </div>
       )}
+
+      {/* Accept / Reject — AlertDialog confirm */}
+      <AlertDialog
+        open={confirmAction !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmAction(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirmAction?.nextStatus === "Confirmed"
+                ? "Accept this booking?"
+                : "Reject this booking?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmAction
+                ? `${confirmAction.booking.packageName} (${confirmAction.booking.bookingId}) from ${confirmAction.booking.customerName} will be ${confirmAction.nextStatus === "Confirmed" ? "confirmed" : "rejected"}.`
+                : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep Pending</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={
+                confirmAction !== null &&
+                updatingId === confirmAction.booking._id
+              }
+              onClick={() => {
+                if (!confirmAction) return
+                const { booking, nextStatus } = confirmAction
+                setConfirmAction(null)
+                void handleStatusChange(booking, nextStatus)
+              }}
+              className={
+                confirmAction?.nextStatus === "Rejected"
+                  ? "bg-red-600 text-white hover:bg-red-700"
+                  : "bg-[#541C2C] text-white hover:bg-[#6A2438]"
+              }
+            >
+              {confirmAction?.nextStatus === "Confirmed"
+                ? "Accept Booking"
+                : "Reject Request"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
