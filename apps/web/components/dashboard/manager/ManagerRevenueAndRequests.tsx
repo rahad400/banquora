@@ -99,7 +99,7 @@ export function ManagerRevenueAndRequests({
                     )}
                   />
                   <span className="text-xs font-medium text-muted-foreground">
-                    {point.month}
+                    {point.month.split(" ")[0]}
                   </span>
                 </div>
               )
