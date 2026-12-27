@@ -47,10 +47,12 @@ export function LoginForm() {
     setIsSubmitting(true)
 
     try {
+      // callbackURL dile Better Auth nijei home-e redirect kore dey,
+      // tokhon niche server token neyar code cholar agei page bodle jay
+      // ar token save hoy na. Tai redirect amra nije kori, token save-er pore.
       const result = await authClient.signIn.email({
         email: email.trim(),
         password,
-        callbackURL: "/",
       })
 
       if (result.error) {
