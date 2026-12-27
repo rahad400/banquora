@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { CalendarCheck, Plus, Search, Star, X } from "lucide-react"
+import { CalendarCheck, CreditCard, Eye, MoreHorizontal, Plus, Search, Star, X, XCircle } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { useToast } from "@/components/shared/toast"
 import type { Booking, BookingStatus } from "@/lib/api-types"
@@ -13,7 +13,7 @@ import { createReview } from "@/lib/services/reviews-api"
 
 // Customer My Bookings — Figma layout.
 // Rahad approved changes: package name full wrap (no truncate),
-// compact action buttons, pagination 6 per page.
+// action ⋯ dropdown menu (upore package name), pagination 6 per page.
 // Search / tab / sort / page URL query params-e thake.
 
 const PAGE_SIZE = 6
@@ -70,6 +70,12 @@ export function CustomerBookingsView() {
   const [reviewBooking, setReviewBooking] = React.useState<Booking | null>(null)
   const [reviewRating, setReviewRating] = React.useState(5)
   const [reviewComment, setReviewComment] = React.useState("")
+  // Action menu — kon booking-er menu khola, ar screen-e kothay bosbe.
+  const [openMenu, setOpenMenu] = React.useState<{
+    bookingId: string
+    top: number
+    right: number
+  } | null>(null)
 
   const { values: filters, setValue: setFilter, resetFilters } =
     useQueryFilters({ search: "", status: "all", sort: "latest", page: "1" })
@@ -200,9 +206,6 @@ export function CustomerBookingsView() {
       setBusyId(null)
     }
   }
-
-  const compactButton =
-    "inline-flex h-7 shrink-0 items-center justify-center rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition-colors disabled:opacity-50"
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-5 pb-8">
@@ -395,57 +398,28 @@ export function CustomerBookingsView() {
                       </span>
                     </td>
                     <td className="px-4 py-4">
-                      <div className="flex flex-nowrap items-center gap-1.5">
-                        <Link
-                          href={`/dashboard/customer/bookings/${booking._id}`}
-                          className={cn(
-                            compactButton,
-                            "border border-border bg-background hover:border-[#C9A24B]"
-                          )}
-                        >
-                          View Details
-                        </Link>
-                        {booking.status === "Pending" && (
-                          <button
-                            type="button"
-                            disabled={busyId === booking._id}
-                            onClick={() => void handleCancel(booking)}
-                            className={cn(
-                              compactButton,
-                              "border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
-                            )}
-                          >
-                            Cancel
-                          </button>
-                        )}
-                        {booking.status === "Completed" &&
-                          booking.paymentStatus !== "Paid" && (
-                            <button
-                              type="button"
-                              disabled={busyId === booking._id}
-                              onClick={() => void handlePayNow(booking)}
-                              className={cn(
-                                compactButton,
-                                "bg-[#541C2C] text-[#FAF5ED] hover:bg-[#35121E]"
-                              )}
-                            >
-                              Pay Now
-                            </button>
-                          )}
-                        {booking.status === "Completed" &&
-                          booking.paymentStatus === "Paid" && (
-                            <button
-                              type="button"
-                              onClick={() => setReviewBooking(booking)}
-                              className={cn(
-                                compactButton,
-                                "bg-[#C9A24B] text-[#35121E] hover:bg-[#B8913F]"
-                              )}
-                            >
-                              Write a Review
-                            </button>
-                          )}
-                      </div>
+                      <button
+                        type="button"
+                        aria-label={`Actions for ${booking.packageName}`}
+                        aria-haspopup="menu"
+                        aria-expanded={openMenu?.bookingId === booking._id}
+                        onClick={(event) => {
+                          if (openMenu?.bookingId === booking._id) {
+                            setOpenMenu(null)
+                            return
+                          }
+                          const rect =
+                            event.currentTarget.getBoundingClientRect()
+                          setOpenMenu({
+                            bookingId: booking._id,
+                            top: rect.bottom + 6,
+                            right: window.innerWidth - rect.right,
+                          })
+                        }}
+                        className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-background transition-colors hover:border-[#C9A24B] hover:text-[#541C2C] dark:hover:text-[#C9A24B]"
+                      >
+                        <MoreHorizontal aria-hidden="true" className="size-4" />
+                      </button>
                     </td>
                   </tr>
                 ))
@@ -454,6 +428,99 @@ export function CustomerBookingsView() {
           </table>
         </div>
       </div>
+
+      {/* Action menu — ⋯ click korle khule, upore package name */}
+      {openMenu &&
+        (() => {
+          const booking = bookings.find(
+            (item) => item._id === openMenu.bookingId
+          )
+          if (!booking) return null
+          const itemClass =
+            "flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm font-medium transition-colors hover:bg-muted disabled:opacity-50"
+          return (
+            <>
+              <button
+                type="button"
+                aria-label="Close actions menu"
+                onClick={() => setOpenMenu(null)}
+                className="fixed inset-0 z-40 cursor-default"
+              />
+              <div
+                role="menu"
+                style={{ top: openMenu.top, right: openMenu.right }}
+                className="fixed z-50 w-60 overflow-hidden rounded-xl border border-border bg-card shadow-xl"
+              >
+                <div className="border-b border-border bg-muted/50 px-3.5 py-3">
+                  <p className="font-serif leading-snug font-semibold break-words">
+                    {booking.packageName}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {booking.bookingId} · {booking.status}
+                  </p>
+                </div>
+                <Link
+                  href={`/dashboard/customer/bookings/${booking._id}`}
+                  role="menuitem"
+                  onClick={() => setOpenMenu(null)}
+                  className={itemClass}
+                >
+                  <Eye aria-hidden="true" className="size-4 text-[#C9A24B]" />
+                  View Details
+                </Link>
+                {booking.status === "Pending" && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={busyId === booking._id}
+                    onClick={() => {
+                      setOpenMenu(null)
+                      void handleCancel(booking)
+                    }}
+                    className={cn(itemClass, "text-red-700 dark:text-red-300")}
+                  >
+                    <XCircle aria-hidden="true" className="size-4" />
+                    Cancel Booking
+                  </button>
+                )}
+                {booking.status === "Completed" &&
+                  booking.paymentStatus !== "Paid" && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      disabled={busyId === booking._id}
+                      onClick={() => {
+                        setOpenMenu(null)
+                        void handlePayNow(booking)
+                      }}
+                      className={itemClass}
+                    >
+                      <CreditCard
+                        aria-hidden="true"
+                        className="size-4 text-[#C9A24B]"
+                      />
+                      Pay Now
+                    </button>
+                  )}
+                {booking.status === "Completed" &&
+                  booking.paymentStatus === "Paid" && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setOpenMenu(null)
+                        setReviewBooking(booking)
+                      }}
+                      className={itemClass}
+                    >
+                      <Star aria-hidden="true" className="size-4 text-[#C9A24B]" />
+                      Write a Review
+                    </button>
+                  )}
+              </div>
+            </>
+          )
+        })()}
 
       {/* Pagination — 6 per page */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
