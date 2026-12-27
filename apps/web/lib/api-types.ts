@@ -46,7 +46,7 @@ export interface CateringService {
   minGuests: number
   maxGuests?: number
   // UI alias: guestCount = minGuests (services-api map kore dey)
-  guestCount: number
+  guestCount?: number
   imageUrl?: string
   isAvailable: boolean
   menuItems?: PackageMenuItem[]
