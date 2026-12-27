@@ -9,7 +9,6 @@ import {
   Home,
   Loader2,
   LogOut,
-  User,
 } from "lucide-react"
 import { SidebarTrigger } from "@workspace/ui/components/sidebar"
 import { cn } from "@workspace/ui/lib/utils"
@@ -240,15 +239,6 @@ export function DashboardHeader({ config, user }: DashboardHeaderProps) {
               </div>
 
               <div className="p-1.5">
-                <Link
-                  href={config.profilePath}
-                  role="menuitem"
-                  onClick={() => setIsUserMenuOpen(false)}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary/70 hover:text-[#541C2C] dark:hover:text-[#D4B05E]"
-                >
-                  <User aria-hidden="true" className="size-4" />
-                  <span>Profile</span>
-                </Link>
                 <Link
                   href="/"
                   role="menuitem"
