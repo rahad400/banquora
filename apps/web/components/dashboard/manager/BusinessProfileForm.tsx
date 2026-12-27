@@ -186,6 +186,22 @@ export function BusinessProfileForm() {
       toast.error("Please enter your business name.")
       return
     }
+
+    // Poriborton na thakle API call na kore info toast dekhao
+    const hasChanges =
+      logoFile !== null ||
+      coverFile !== null ||
+      values.businessName.trim() !== savedValues.businessName.trim() ||
+      values.description.trim() !== savedValues.description.trim() ||
+      values.phone.trim() !== savedValues.phone.trim() ||
+      values.address.trim() !== savedValues.address.trim() ||
+      values.logoUrl !== savedValues.logoUrl ||
+      values.coverUrl !== savedValues.coverUrl
+    if (!hasChanges) {
+      toast.info("No changes to save. Business profile already up to date.")
+      return
+    }
+
     setIsSaving(true)
     try {
       const nextLogoUrl = logoFile ? await uploadImageFile(logoFile) : values.logoUrl
@@ -202,7 +218,10 @@ export function BusinessProfileForm() {
         country: preserved.country,
       })
       const nextValues = {
-        ...values,
+        businessName: values.businessName.trim(),
+        description: values.description.trim(),
+        phone: values.phone.trim(),
+        address: values.address.trim(),
         logoUrl: saved.imageUrl ?? nextLogoUrl,
         coverUrl: saved.businessCoverUrl ?? nextCoverUrl,
       }

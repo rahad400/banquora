@@ -143,6 +143,19 @@ export function ManagerProfileForm() {
       toast.error("Please enter your full name.")
       return
     }
+
+    // Poriborton na thakle API call na kore info toast dekhao
+    const hasChanges =
+      photoFile !== null ||
+      isPhotoRemoved ||
+      name.trim() !== savedValues.name.trim() ||
+      phone.trim() !== savedValues.phone.trim() ||
+      photoUrl !== savedValues.photoUrl
+    if (!hasChanges) {
+      toast.info("No changes to save. Profile already up to date.")
+      return
+    }
+
     setIsSaving(true)
     try {
       const nextPhotoUrl = photoFile
