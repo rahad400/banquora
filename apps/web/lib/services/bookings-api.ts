@@ -15,12 +15,31 @@ export interface CreateBookingData {
   notes?: string
 }
 
+// Server status jekono case/space-e ashle canonical naam-e sajano hoy,
+// jate "preparation" / "InProgress" holeo Update Stage button dekha jay.
+function normalizeStatus(value: string | undefined): BookingStatus {
+  const key = (value ?? "").toLowerCase().replace(/[\s_-]+/g, "")
+  const map: Record<string, BookingStatus> = {
+    pending: "Pending",
+    confirmed: "Confirmed",
+    preparation: "Preparation",
+    inprogress: "In Progress",
+    completed: "Completed",
+    rejected: "Rejected",
+    cancelled: "Cancelled",
+    canceled: "Cancelled",
+  }
+  return map[key] ?? "Pending"
+}
+
 // Server field theke dashboard UI-r alias field banano hoy,
 // jate component gula shohoj naam-e data porte pare.
 function mapBooking(booking: Booking): Booking {
+  const status = normalizeStatus(booking.bookingStatus ?? booking.status)
   return {
     ...booking,
-    status: booking.bookingStatus,
+    status,
+    bookingStatus: status,
     guests: booking.totalGuests,
     totalPrice: booking.totalAmount,
     packageName: booking.serviceName,
