@@ -25,6 +25,9 @@ import type { CateringService } from "@/lib/api-types"
 import { deleteService, getServices } from "@/lib/services/services-api"
 import { useQueryFilters } from "@/lib/use-query-filters"
 
+// Manager list-e ek page-e 10 ta package: scroll lomba hobe na.
+const PAGE_SIZE = 10
+
 const CATEGORIES = [
   "All Categories",
   "Wedding",
@@ -48,17 +51,25 @@ export function ManagerServicesView() {
   const [isLoading, setIsLoading] = React.useState(true)
   const [loadError, setLoadError] = React.useState<string | null>(null)
 
-  // Search + category URL query-te thake: ?search=royal&category=Wedding
+  // Search + category + page URL query-te thake:
+  // ?search=royal&category=Wedding&page=2
   const { values: filters, setValue: setFilter, resetFilters } =
-    useQueryFilters({ search: "", category: "All Categories" })
+    useQueryFilters({ search: "", category: "All Categories", page: "1" })
   const search = filters.search
   const selectedCategory = (CATEGORIES as readonly string[]).includes(
     filters.category,
   )
     ? filters.category
     : "All Categories"
-  const setSearch = (value: string) => setFilter("search", value)
-  const setSelectedCategory = (value: string) => setFilter("category", value)
+  // Search/category bodlale page 1 theke shuru hobe.
+  const setSearch = (value: string) => {
+    setFilter("search", value)
+    setFilter("page", "1")
+  }
+  const setSelectedCategory = (value: string) => {
+    setFilter("category", value)
+    setFilter("page", "1")
+  }
   const [deletingId, setDeletingId] = React.useState<string | null>(null)
   const [packageToDelete, setPackageToDelete] =
     React.useState<CateringService | null>(null)
@@ -121,6 +132,25 @@ export function ManagerServicesView() {
 
   const hasActiveFilters =
     search.trim().length > 0 || selectedCategory !== "All Categories"
+
+  // Step: 10 ta kore page vag kori. URL page vul/boro hole last page-e rakhi.
+  const totalPages = Math.max(1, Math.ceil(filteredPackages.length / PAGE_SIZE))
+  const requestedPage = Number.parseInt(filters.page, 10)
+  const currentPage = Number.isFinite(requestedPage)
+    ? Math.min(Math.max(requestedPage, 1), totalPages)
+    : 1
+  const pageStart = (currentPage - 1) * PAGE_SIZE
+  const paginatedPackages = filteredPackages.slice(
+    pageStart,
+    pageStart + PAGE_SIZE,
+  )
+
+  // Delete/filter-e page khali hoye gele URL-o safe page-e firiye ani.
+  React.useEffect(() => {
+    if (!isLoading && filters.page !== String(currentPage)) {
+      setFilter("page", String(currentPage))
+    }
+  }, [isLoading, filters.page, currentPage, setFilter])
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 pb-8">
@@ -258,7 +288,7 @@ export function ManagerServicesView() {
       {!isLoading && filteredPackages.length > 0 && (
         <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-xs">
           <div className="min-w-[800px] divide-y divide-border">
-            {filteredPackages.map((pkg) => {
+            {paginatedPackages.map((pkg) => {
               const status = pkg.status ?? "Available"
               const isPaused = status === "Paused"
               const menuCount = getMenuCount(pkg)
@@ -306,6 +336,39 @@ export function ManagerServicesView() {
                 </article>
               )
             })}
+          </div>
+        </div>
+      )}
+
+      {/* Pagination: 10 per page, page URL query-te thake */}
+      {!isLoading && filteredPackages.length > 0 && (
+        <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-xs sm:flex-row">
+          <p className="text-sm text-muted-foreground">
+            Showing {pageStart + 1}–
+            {Math.min(pageStart + PAGE_SIZE, filteredPackages.length)} of{" "}
+            {filteredPackages.length} packages
+          </p>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              disabled={currentPage <= 1}
+              onClick={() => setFilter("page", String(currentPage - 1))}
+              className="inline-flex h-9 items-center rounded-lg border border-border bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:border-[#C9A24B] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Previous
+            </button>
+            <span className="text-sm font-semibold text-foreground">
+              Page {currentPage} of {totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={currentPage >= totalPages}
+              onClick={() => setFilter("page", String(currentPage + 1))}
+              className="inline-flex h-9 items-center rounded-lg border border-border bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:border-[#C9A24B] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Next
+            </button>
           </div>
         </div>
       )}
