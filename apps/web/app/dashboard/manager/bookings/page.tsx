@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import { ManagerBookingsView } from "@/components/dashboard/manager/ManagerBookingsView"
 
 export const metadata: Metadata = {
@@ -6,5 +7,10 @@ export const metadata: Metadata = {
 }
 
 export default function ManagerBookingRequestsPage() {
-  return <ManagerBookingsView />
+  // Suspense lagbe karon search/filter URL query params pore.
+  return (
+    <Suspense fallback={<p className="py-16 text-center text-sm text-muted-foreground">Loading...</p>}>
+      <ManagerBookingsView />
+    </Suspense>
+  )
 }

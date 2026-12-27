@@ -115,7 +115,9 @@ export function DashboardShell({
       <SidebarProvider defaultOpen>
         <DashboardSidebar config={portalConfig} />
         <SidebarInset className="min-w-0 bg-background">
-          <DashboardHeader config={portalConfig} user={user} />
+          <React.Suspense fallback={<div className="h-16 shrink-0 border-b border-border bg-card" />}>
+            <DashboardHeader config={portalConfig} user={user} />
+          </React.Suspense>
           <div className="flex-1 p-4 sm:p-6 lg:p-8">{children}</div>
         </SidebarInset>
       </SidebarProvider>

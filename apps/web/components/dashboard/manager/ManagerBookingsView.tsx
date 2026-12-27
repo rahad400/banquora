@@ -12,6 +12,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { useToast } from "@/components/shared/toast"
 import { useSession } from "@/lib/auth-client"
 import type { Booking, BookingStatus } from "@/lib/api-types"
+import { useQueryFilters } from "@/lib/use-query-filters"
 import {
   getManagerBookings,
   updateBookingStatus,
@@ -76,7 +77,12 @@ export function ManagerBookingsView() {
   const [isLoading, setIsLoading] = React.useState(true)
   const [loadError, setLoadError] = React.useState<string | null>(null)
 
-  const [search, setSearch] = React.useState("")
+  // Search URL query-te thake: ?search=customer-name
+  const { values: filters, setValue: setFilter } = useQueryFilters({
+    search: "",
+  })
+  const search = filters.search
+  const setSearch = (value: string) => setFilter("search", value)
   const [openMenuId, setOpenMenuId] = React.useState<string | null>(null)
   const [updatingId, setUpdatingId] = React.useState<string | null>(null)
   const [selectedBooking, setSelectedBooking] = React.useState<Booking | null>(

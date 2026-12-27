@@ -23,6 +23,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { useToast } from "@/components/shared/toast"
 import type { CateringService } from "@/lib/api-types"
 import { deleteService, getServices } from "@/lib/services/services-api"
+import { useQueryFilters } from "@/lib/use-query-filters"
 
 const CATEGORIES = [
   "All Categories",
@@ -47,9 +48,17 @@ export function ManagerServicesView() {
   const [isLoading, setIsLoading] = React.useState(true)
   const [loadError, setLoadError] = React.useState<string | null>(null)
 
-  const [search, setSearch] = React.useState("")
-  const [selectedCategory, setSelectedCategory] =
-    React.useState<string>("All Categories")
+  // Search + category URL query-te thake: ?search=royal&category=Wedding
+  const { values: filters, setValue: setFilter, resetFilters } =
+    useQueryFilters({ search: "", category: "All Categories" })
+  const search = filters.search
+  const selectedCategory = (CATEGORIES as readonly string[]).includes(
+    filters.category,
+  )
+    ? filters.category
+    : "All Categories"
+  const setSearch = (value: string) => setFilter("search", value)
+  const setSelectedCategory = (value: string) => setFilter("category", value)
   const [deletingId, setDeletingId] = React.useState<string | null>(null)
   const [packageToDelete, setPackageToDelete] =
     React.useState<CateringService | null>(null)
@@ -216,10 +225,7 @@ export function ManagerServicesView() {
             {hasActiveFilters ? (
               <button
                 type="button"
-                onClick={() => {
-                  setSearch("")
-                  setSelectedCategory("All Categories")
-                }}
+                onClick={resetFilters}
                 className="inline-flex h-10 items-center rounded-lg border border-border bg-background px-4 text-sm font-semibold text-foreground transition-colors hover:border-[#C9A24B]"
               >
                 Clear Filters

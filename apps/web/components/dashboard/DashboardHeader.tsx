@@ -18,6 +18,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { ThemeToggle } from "@/components/shared/ThemeToggle"
 import { useToast } from "@/components/shared/toast"
 import { signOut } from "@/lib/auth-client"
+import { useQueryFilters } from "@/lib/use-query-filters"
 import type { DashboardPortalConfig } from "@/lib/dashboard-nav"
 
 export interface DashboardUser {
@@ -86,7 +87,12 @@ export function DashboardHeader({ config, user }: DashboardHeaderProps) {
   const router = useRouter()
   const toast = useToast()
 
-  const [searchValue, setSearchValue] = React.useState("")
+  // Header search-o URL query-te thake: ?search=... (page filter-er sathe sync)
+  const { values: filters, setValue: setFilter } = useQueryFilters({
+    search: "",
+  })
+  const searchValue = filters.search
+  const setSearchValue = (value: string) => setFilter("search", value)
   const [isMobileSearchOpen, setIsMobileSearchOpen] = React.useState(false)
   const [isUserMenuOpen, setIsUserMenuOpen] = React.useState(false)
   const [isNotificationsOpen, setIsNotificationsOpen] = React.useState(false)
