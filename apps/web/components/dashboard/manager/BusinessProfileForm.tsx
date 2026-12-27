@@ -6,7 +6,7 @@
 // Step 3: Save chaple logo upload kore profile API-te pathao
 
 import * as React from "react"
-import { BadgeCheck, CloudUpload, Loader2, Upload } from "lucide-react"
+import { BadgeCheck, Camera, CloudUpload, Loader2, Upload } from "lucide-react"
 
 import { useToast } from "@/components/shared/toast"
 import { getManagerDashboard } from "@/lib/services/dashboard-api"
@@ -213,16 +213,16 @@ export function BusinessProfileForm() {
       {/* Left preview card — Figma moto */}
       <section className="overflow-hidden rounded-2xl border border-[#E7DCC8] bg-card shadow-[0_18px_50px_-28px_rgba(84,28,44,0.4)] dark:border-white/10">
         <div className="relative h-56 bg-gradient-to-br from-[#7D2940] via-[#541C2C] to-[#35121E]">
-          {values.coverUrl || shownLogo ? (
+          {values.coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={values.coverUrl || shownLogo || ""}
+              src={values.coverUrl}
               alt="Business cover"
               className="absolute inset-0 h-full w-full object-cover"
             />
           ) : (
             <div className="flex h-full items-center justify-center font-serif text-lg text-[#FAF5ED]/60">
-              Business photo
+              Business cover
             </div>
           )}
         </div>
@@ -236,8 +236,38 @@ export function BusinessProfileForm() {
                 Owner: {ownerName || "—"}
               </p>
             </div>
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#541C2C] text-sm font-bold text-[#C8A46A]">
-              {getInitials(displayName)}
+            {/* Logo add option — circle click korle upload, right field-er sathe sync */}
+            <div className="flex shrink-0 flex-col items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => logoInputRef.current?.click()}
+                title={shownLogo ? "Change business logo" : "Add business logo"}
+                aria-label={shownLogo ? "Change business logo" : "Add business logo"}
+                className="group relative flex size-14 items-center justify-center overflow-hidden rounded-full bg-[#541C2C] text-base font-bold text-[#C8A46A] ring-2 ring-[#E7DCC8] transition hover:ring-[#C8A46A] dark:ring-white/15"
+              >
+                {shownLogo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={shownLogo} alt="Business logo" className="absolute inset-0 h-full w-full object-cover" />
+                ) : (
+                  getInitials(displayName)
+                )}
+                <span className="absolute inset-x-0 bottom-0 flex items-center justify-center bg-black/55 py-0.5 text-white opacity-0 transition group-hover:opacity-100">
+                  <Camera className="size-3.5" />
+                </span>
+              </button>
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold">
+                <button type="button" onClick={() => logoInputRef.current?.click()} className="text-[#541C2C] hover:underline dark:text-[#E7C98A]">
+                  {shownLogo ? "Change logo" : "Add logo"}
+                </button>
+                {shownLogo ? (
+                  <>
+                    <span className="text-muted-foreground">·</span>
+                    <button type="button" onClick={removeLogo} className="text-red-600 hover:underline">
+                      Remove
+                    </button>
+                  </>
+                ) : null}
+              </div>
             </div>
           </div>
 
