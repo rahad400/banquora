@@ -14,7 +14,7 @@ const PRICE_CHIPS = [
   { label: "$25-$35", min: 25, max: 35 },
   { label: "$35+", min: 35, max: 50 },
 ]
-const PAGE_SIZE = 8
+const PAGE_SIZE = 12
 type SortOption = "newest" | "price-low" | "price-high" | "guests-low"
 
 // Public catering services: real server data, reference layout, easy filter logic.
