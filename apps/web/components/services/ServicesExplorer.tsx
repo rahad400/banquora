@@ -14,7 +14,7 @@ const PRICE_CHIPS = [
   { label: "$25-$35", min: 25, max: 35 },
   { label: "$35+", min: 35, max: 50 },
 ]
-const PAGE_SIZE = 6
+const PAGE_SIZE = 10
 type SortOption = "newest" | "price-low" | "price-high" | "guests-low"
 
 // Public catering services: real server data, reference layout, easy filter logic.
@@ -164,14 +164,14 @@ export function ServicesExplorer() {
   return (
     <section className="w-full bg-[#F7F0E4] dark:bg-background">
       <div className="border-b border-[#E7DCC8] dark:border-border">
-        <div className="w-full px-4 py-10 sm:px-6 sm:py-14 lg:px-10 xl:px-14">
+        <div className="mx-auto w-full max-w-[1800px] px-4 py-10 sm:px-6 sm:py-14 lg:px-10 xl:px-12">
           <p className="text-xs font-bold tracking-[0.2em] text-[#9A7B4F] uppercase">All Menus &amp; Packages</p>
           <h1 className="mt-2 font-serif text-4xl font-bold tracking-tight text-[#2B2118] dark:text-foreground sm:text-5xl">Curated Catering Packages</h1>
           <p className="mt-2 text-sm text-muted-foreground">Showing {visibleServices.length} of {services.length} packages</p>
         </div>
       </div>
 
-      <div className="grid w-full items-start gap-6 px-4 py-8 sm:px-6 lg:min-h-[calc(100vh-6rem)] lg:grid-cols-[300px_minmax(0,1fr)] lg:px-10 lg:py-12 xl:px-14">
+      <div className="mx-auto grid w-full max-w-[1800px] items-start gap-6 px-4 py-8 sm:px-6 lg:min-h-[calc(100vh-6rem)] lg:grid-cols-[300px_minmax(0,1fr)] lg:px-10 lg:py-12 xl:px-12">
         <div className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">{filterCard}</div>
         <div className="min-w-0">
           <button type="button" onClick={() => setFiltersOpen((open) => !open)} className="mb-4 inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-white px-4 text-sm font-semibold text-foreground dark:bg-card lg:hidden">
@@ -215,7 +215,7 @@ export function ServicesExplorer() {
             </div>
           ) : (
             <>
-              <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                 {pageServices.map((service) => (
                   <article key={service._id} className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#E7DCC8] bg-white shadow-xs transition hover:-translate-y-1 hover:shadow-md dark:border-border dark:bg-card">
                     {service.imageUrl ? (
