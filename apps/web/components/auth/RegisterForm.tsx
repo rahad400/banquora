@@ -168,10 +168,10 @@ export function RegisterForm() {
 
       // Server JWT token neya (dashboard API-r jonno)
       try {
-        await connectServerAccount(email.trim(), password, name.trim())
+        await connectServerAccount()
       } catch {
         toast.error(
-          "Account created, but server connection failed. Is banquora_server running?"
+          "Account created, but Better Auth token pawa jay nai. Abar login koro."
         )
       }
 

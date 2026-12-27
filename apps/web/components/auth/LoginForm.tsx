@@ -66,7 +66,7 @@ export function LoginForm() {
       // Server JWT token neya (dashboard API-r jonno).
       // Redirect-er agei await — token save na hole egobe na.
       try {
-        await connectServerAccount(email.trim(), password)
+        await connectServerAccount()
       } catch (serverError) {
         // Asol karon page-e rekhe dao. Age success toast + redirect
         // error-ta lukiye felto, tai karon bojha jeto na.

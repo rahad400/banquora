@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth"
 import { mongodbAdapter } from "better-auth/adapters/mongodb"
 import { nextCookies } from "better-auth/next-js"
+import { jwt } from "better-auth/plugins"
 import { MongoClient } from "mongodb"
 
 type AuthInstance = ReturnType<typeof createAuth>
@@ -76,7 +77,21 @@ function createAuth() {
                 },
             }
             : {}),
-        plugins: [nextCookies()],
+        plugins: [
+            // Express server-er jonno JWT token. Token-e email + role thakbe,
+            // server JWKS public key diye verify korbe. JWT_SECRET lagbe na.
+            jwt({
+                jwt: {
+                    expirationTime: "1h",
+                    definePayload: ({ user }) => ({
+                        email: user.email,
+                        name: user.name,
+                        role: (user as { role?: string }).role ?? "customer",
+                    }),
+                },
+            }),
+            nextCookies(),
+        ],
     })
 }
 

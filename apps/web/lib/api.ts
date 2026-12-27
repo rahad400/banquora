@@ -52,6 +52,44 @@ export function removeToken() {
   localStorage.removeItem(TOKEN_KEY)
 }
 
+
+// Better Auth JWT 1 ghonta pore expire hoy.
+// Token na thakle ba expire-er kache thakle, session theke
+// notun token niye save kori. Google login-eo evabe token ashbe.
+let lastTokenTryAt = 0
+
+function tokenExpiresSoon(token: string | null): boolean {
+  if (!token) return true
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1] ?? ""))
+    return !payload.exp || payload.exp * 1000 < Date.now() + 120000
+  } catch {
+    return true
+  }
+}
+
+async function refreshTokenIfNeeded(): Promise<string | null> {
+  const savedToken = getToken()
+  if (typeof window === "undefined" || !tokenExpiresSoon(savedToken)) {
+    return savedToken
+  }
+  // Login na thakle prottek public call-e bar bar try korbo na.
+  if (Date.now() - lastTokenTryAt < 30000) return savedToken
+  lastTokenTryAt = Date.now()
+  try {
+    const response = await fetch("/api/auth/token")
+    if (!response.ok) return savedToken
+    const data = (await response.json()) as { token?: string }
+    if (data.token) {
+      saveToken(data.token)
+      return data.token
+    }
+  } catch {
+    // Token na pele purano token diyei try hobe.
+  }
+  return savedToken
+}
+
 interface ApiFetchOptions {
   method?: "GET" | "POST" | "PATCH" | "DELETE"
   // POST/PATCH-e je data pathabe (object dile JSON hoye jabe)
@@ -70,7 +108,7 @@ export async function apiFetch<T>(
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
   }
-  const token = getToken()
+  const token = await refreshTokenIfNeeded()
   if (token) {
     headers["Authorization"] = `Bearer ${token}`
   }
