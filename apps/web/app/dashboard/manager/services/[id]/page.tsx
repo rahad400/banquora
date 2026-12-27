@@ -1,16 +1,16 @@
 import type { Metadata } from "next"
-import { CreateServiceForm } from "@/components/dashboard/manager/CreateServiceForm"
+import { ManagerPackageDetails } from "@/components/dashboard/manager/ManagerPackageDetails"
 
 export const metadata: Metadata = {
-  title: "Edit Catering Package | BANQUORA",
+  title: "Package Details | BANQUORA",
 }
 
-// Edit page: create form-tai edit mode-e use kori, menu item photo shoho.
-export default async function ManagerEditServicePage({
+// Manager package details (Figma layout). Edit hobe [id]/edit route-e.
+export default async function ManagerPackageDetailsPage({
   params,
 }: {
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  return <CreateServiceForm serviceId={id} />
+  return <ManagerPackageDetails serviceId={id} />
 }

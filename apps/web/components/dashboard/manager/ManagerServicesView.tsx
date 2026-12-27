@@ -327,8 +327,8 @@ export function ManagerServicesView() {
 
                   {/* Actions: View + Edit + Delete icon visible */}
                   <div className="flex shrink-0 items-center gap-2">
-                    <Link href={`/packages/${pkg._id}`} className="inline-flex h-9 items-center justify-center rounded-lg border border-[#541C2C]/30 bg-background px-4 text-xs font-semibold text-[#541C2C] transition-colors hover:border-[#C9A24B] hover:bg-[#FAF5ED] dark:border-[#C9A24B]/40 dark:text-[#D4B05E] dark:hover:bg-white/5">View</Link>
-                    <Link href={`/dashboard/manager/services/${pkg._id}`} className="inline-flex h-9 items-center justify-center rounded-lg bg-[#541C2C] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#6A2438] dark:bg-[#7D2940] dark:hover:bg-[#93324D]">Edit</Link>
+                    <Link href={`/dashboard/manager/services/${pkg._id}`} className="inline-flex h-9 items-center justify-center rounded-lg border border-[#541C2C]/30 bg-background px-4 text-xs font-semibold text-[#541C2C] transition-colors hover:border-[#C9A24B] hover:bg-[#FAF5ED] dark:border-[#C9A24B]/40 dark:text-[#D4B05E] dark:hover:bg-white/5">View</Link>
+                    <Link href={`/dashboard/manager/services/${pkg._id}/edit`} className="inline-flex h-9 items-center justify-center rounded-lg bg-[#541C2C] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#6A2438] dark:bg-[#7D2940] dark:hover:bg-[#93324D]">Edit</Link>
                     <button type="button" aria-label="Delete package" title="Delete package" disabled={deletingId === pkg._id} onClick={() => setPackageToDelete(pkg)} className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:hover:border-red-900 dark:hover:bg-red-950/40">
                       <Trash2 aria-hidden="true" className="size-4" />
                     </button>
