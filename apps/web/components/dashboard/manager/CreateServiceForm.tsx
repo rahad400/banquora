@@ -56,6 +56,23 @@ interface FormErrors {
   menuItems?: Record<string, string>
 }
 
+// Edit mode-e load howa original value, no-change check-er jonno.
+interface SavedPackageSnapshot {
+  name: string
+  category: string
+  description: string
+  pricePerPerson: string
+  minGuests: string
+  additionalInfo: string
+  coverUrl: string | null
+  menuItems: {
+    name: string
+    category: string
+    shortDescription: string
+    photoUrl: string | null
+  }[]
+}
+
 interface UploadApiResponse {
   url?: string
   error?: string
@@ -144,6 +161,7 @@ export function CreateServiceForm({ serviceId }: { serviceId?: string }) {
   const [errors, setErrors] = React.useState<FormErrors>({})
   const [isSubmitting, setIsSubmitting] = React.useState(false)
 
+  const savedSnapshotRef = React.useRef<SavedPackageSnapshot | null>(null)
   const coverInputRef = React.useRef<HTMLInputElement | null>(null)
   const nextItemCounter = React.useRef(2)
 
@@ -172,6 +190,22 @@ export function CreateServiceForm({ serviceId }: { serviceId?: string }) {
         }))
         setMenuItems(loadedItems.length > 0 ? loadedItems : [createEmptyMenuItem(1)])
         nextItemCounter.current = loadedItems.length + 1
+        // Original value mone rakhi, Save-e change hoise kina bujhbo.
+        savedSnapshotRef.current = {
+          name: service.serviceName.trim(),
+          category: service.category,
+          description: service.description.trim(),
+          pricePerPerson: String(service.pricePerPerson),
+          minGuests: String(service.minGuests),
+          additionalInfo: additionalInfo.trim(),
+          coverUrl: service.imageUrl || null,
+          menuItems: loadedItems.map((item) => ({
+            name: item.name.trim(),
+            category: item.category,
+            shortDescription: item.shortDescription.trim(),
+            photoUrl: item.existingPhotoUrl,
+          })),
+        }
       })
       .catch((error) => {
         toast.error(
@@ -365,12 +399,43 @@ export function CreateServiceForm({ serviceId }: { serviceId?: string }) {
     return Object.keys(nextErrors).length === 0
   }
 
+  // Edit mode-e kono field/menu/photo change hoise kina check kori.
+  function hasPackageChanges(): boolean {
+    const saved = savedSnapshotRef.current
+    if (!saved) return true
+    if (packagePhotoFile) return true
+    if (existingCoverUrl !== saved.coverUrl) return true
+    if (name.trim() !== saved.name) return true
+    if (category !== saved.category) return true
+    if (description.trim() !== saved.description) return true
+    if (String(Number(pricePerPerson)) !== saved.pricePerPerson) return true
+    if (String(Number(minGuests)) !== saved.minGuests) return true
+    if (additionalInfo.trim() !== saved.additionalInfo) return true
+    if (menuItems.length !== saved.menuItems.length) return true
+    return menuItems.some((item, index) => {
+      const savedItem = saved.menuItems[index]
+      return (
+        Boolean(item.photoFile) ||
+        item.name.trim() !== savedItem.name ||
+        item.category !== savedItem.category ||
+        item.shortDescription.trim() !== savedItem.shortDescription ||
+        item.existingPhotoUrl !== savedItem.photoUrl
+      )
+    })
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (isSubmitting) return
 console.log('event from data', event)
     if (!validateForm()) {
       toast.error("Please fill in all required fields before saving.")
+      return
+    }
+
+    // Edit-e poriborton na thakle API call na kore info toast dekhai.
+    if (serviceId && !hasPackageChanges()) {
+      toast.info("No changes to save. Package already up to date.")
       return
     }
 
