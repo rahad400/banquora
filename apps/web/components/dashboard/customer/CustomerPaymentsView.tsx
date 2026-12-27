@@ -91,6 +91,8 @@ export function CustomerPaymentsView() {
   }, [loadData])
 
   async function handlePay(booking: Booking) {
+    // Ekbar-i pay: Paid hole ba checkout khulte thakle abar click hobe na.
+    if (booking.paymentStatus === "Paid" || payingId) return
     setPayingId(booking._id)
     try {
       const result = await createPaymentCheckout(booking._id)
@@ -123,8 +125,16 @@ export function CustomerPaymentsView() {
       booking.status === "Completed" && booking.paymentStatus !== "Paid"
   )
   const paidPayments = payments.filter((payment) => payment.status === "Paid")
+  // Paid booking-e Pay button disable thakbe, label hobe "Paid".
+  const paidBookings = bookings.filter(
+    (booking) => booking.status === "Completed" && booking.paymentStatus === "Paid"
+  )
 
-  if (payableBookings.length === 0 && paidPayments.length === 0) {
+  if (
+    payableBookings.length === 0 &&
+    paidPayments.length === 0 &&
+    paidBookings.length === 0
+  ) {
     return (
       <EmptyState
         icon={CreditCard}
@@ -178,6 +188,55 @@ export function CustomerPaymentsView() {
         </section>
       )}
 
+      {paidBookings.filter(
+        (booking) =>
+          !paidPayments.some((payment) => payment.bookingId === booking._id)
+      ).length > 0 && (
+        <section className="overflow-hidden rounded-2xl border border-border bg-card">
+          <h2 className="border-b border-border px-5 py-4 font-serif text-lg font-bold">
+            Paid Bookings
+          </h2>
+          <div className="divide-y divide-border">
+            {paidBookings
+              .filter(
+                (booking) =>
+                  !paidPayments.some(
+                    (payment) => payment.bookingId === booking._id
+                  )
+              )
+              .map((booking) => (
+                <div
+                  key={booking._id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold break-words">
+                      {booking.packageName}
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {booking.bookingId} · {formatDate(booking.eventDate)} ·{" "}
+                      {booking.guests} guests
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="font-serif text-lg font-bold">
+                      {formatUsd(booking.totalPrice)}
+                    </span>
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      className="inline-flex h-9 cursor-not-allowed items-center gap-1.5 rounded-lg bg-emerald-600 px-4 text-xs font-semibold text-white opacity-70"
+                    >
+                      Paid
+                    </button>
+                  </div>
+                </div>
+              ))}
+          </div>
+        </section>
+      )}
+
       {paidPayments.length > 0 && (
         <section className="overflow-hidden rounded-2xl border border-border bg-card">
           <h2 className="border-b border-border px-5 py-4 font-serif text-lg font-bold">
@@ -199,9 +258,14 @@ export function CustomerPaymentsView() {
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                  <button
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    className="inline-flex h-9 cursor-not-allowed items-center rounded-lg bg-emerald-600 px-4 text-xs font-semibold text-white opacity-70"
+                  >
                     Paid
-                  </span>
+                  </button>
                   <span className="font-serif text-lg font-bold">
                     {formatUsd(payment.amount)}
                   </span>

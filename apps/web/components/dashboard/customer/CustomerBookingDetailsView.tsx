@@ -106,7 +106,8 @@ export function CustomerBookingDetailsView({ bookingId }: { bookingId: string })
   }, [bookingId])
 
   async function handlePay() {
-    if (!booking) return
+    // Ekbar-i pay: Paid hole ba checkout khulte thakle abar click hobe na.
+    if (!booking || booking.paymentStatus === "Paid" || isPaying) return
     setIsPaying(true)
     try {
       const result = await createPaymentCheckout(booking._id)
@@ -444,11 +445,25 @@ export function CustomerBookingDetailsView({ bookingId }: { bookingId: string })
                   Secure Checkout · Visa, Mastercard &amp; Debit Cards
                 </p>
               </>
+            ) : isPaid ? (
+              <>
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  className="mt-4 flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white opacity-70"
+                >
+                  <Lock aria-hidden="true" className="size-4" />
+                  Paid
+                </button>
+                <p className="mt-2 text-center text-xs text-muted-foreground">
+                  Payment completed. Thank you!
+                </p>
+              </>
             ) : (
               <p className="mt-4 rounded-xl border border-dashed p-3 text-center text-xs text-muted-foreground">
-                {isPaid
-                  ? "Payment completed. Thank you!"
-                  : "No advance payment required. Pay in full only after event completion."}
+                No advance payment required. Pay in full only after event
+                completion.
               </p>
             )}
           </section>

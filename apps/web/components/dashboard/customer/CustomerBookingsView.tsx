@@ -202,6 +202,8 @@ export function CustomerBookingsView() {
 
   // Pay Now shudhu Completed + unpaid hole. Secure Checkout-e pathay.
   async function handlePayNow(booking: Booking) {
+    // Ekbar-i pay: Paid hole ba checkout khulte thakle abar click hobe na.
+    if (booking.paymentStatus === "Paid" || busyId) return
     setBusyId(booking._id)
     try {
       const result = await createPaymentCheckout(booking._id)
@@ -592,18 +594,36 @@ export function CustomerBookingsView() {
                   )}
                 {booking.status === "Completed" &&
                   booking.paymentStatus === "Paid" && (
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setOpenMenu(null)
-                        setReviewBooking(booking)
-                      }}
-                      className={itemClass}
-                    >
-                      <Star aria-hidden="true" className="size-4 text-[#C9A24B]" />
-                      Write a Review
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        disabled
+                        aria-disabled="true"
+                        className={cn(
+                          itemClass,
+                          "cursor-not-allowed font-semibold text-emerald-700 opacity-70 dark:text-emerald-300"
+                        )}
+                      >
+                        <CreditCard aria-hidden="true" className="size-4" />
+                        Paid
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setOpenMenu(null)
+                          setReviewBooking(booking)
+                        }}
+                        className={itemClass}
+                      >
+                        <Star
+                          aria-hidden="true"
+                          className="size-4 text-[#C9A24B]"
+                        />
+                        Write a Review
+                      </button>
+                    </>
                   )}
               </div>
             </>
