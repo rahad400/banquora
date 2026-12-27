@@ -2,12 +2,12 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { CalendarCheck, CreditCard, Eye, MoreHorizontal, Plus, Search, Star, X, XCircle } from "lucide-react"
+import { CalendarCheck, CreditCard, Eye, Mail, MapPin, MoreHorizontal, Pencil, Phone, Plus, Search, Star, X, XCircle } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { useToast } from "@/components/shared/toast"
 import type { Booking, BookingStatus } from "@/lib/api-types"
 import { useQueryFilters } from "@/lib/use-query-filters"
-import { cancelBooking, getMyBookings } from "@/lib/services/bookings-api"
+import { cancelBooking, editBooking, getMyBookings } from "@/lib/services/bookings-api"
 import { createPaymentCheckout } from "@/lib/services/payments-api"
 import { createReview } from "@/lib/services/reviews-api"
 
@@ -71,6 +71,14 @@ export function CustomerBookingsView() {
   const [reviewRating, setReviewRating] = React.useState(5)
   const [reviewComment, setReviewComment] = React.useState("")
   // Action menu — kon booking-er menu khola, ar screen-e kothay bosbe.
+  const [editBookingItem, setEditBookingItem] = React.useState<Booking | null>(null)
+  const [editDate, setEditDate] = React.useState("")
+  const [editGuests, setEditGuests] = React.useState(1)
+  const [editLocation, setEditLocation] = React.useState("")
+  const [editNotes, setEditNotes] = React.useState("")
+  const [editLat, setEditLat] = React.useState<number | null>(null)
+  const [editLng, setEditLng] = React.useState<number | null>(null)
+  const [isSearchingMap, setIsSearchingMap] = React.useState(false)
   const [openMenu, setOpenMenu] = React.useState<{
     bookingId: string
     top: number
@@ -205,6 +213,58 @@ export function CustomerBookingsView() {
     } finally {
       setBusyId(null)
     }
+  }
+
+  // Edit click: Pending hole free edit form, approved hole manager info.
+  function openEdit(booking: Booking) {
+    setEditBookingItem(booking)
+    setEditDate(booking.eventDate.slice(0, 10))
+    setEditGuests(booking.guests)
+    setEditLocation(booking.venue ?? "")
+    setEditNotes(booking.notes ?? "")
+    setEditLat(booking.eventLat ?? null)
+    setEditLng(booking.eventLng ?? null)
+  }
+
+  // Location text diye OpenStreetMap-e jayga khuje pin bosano hoy.
+  async function searchMapLocation() {
+    if (!editLocation.trim()) { toast.error("Please write the event location first."); return }
+    setIsSearchingMap(true)
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(editLocation.trim())}`
+      )
+      const data = (await res.json()) as { lat: string; lon: string }[]
+      if (!data[0]) { toast.error("Location not found on the map. Try a clearer address."); return }
+      setEditLat(Number(data[0].lat)); setEditLng(Number(data[0].lon))
+      toast.success("Location pinned on the map.")
+    } catch { toast.error("Could not search the map. Please try again.") }
+    finally { setIsSearchingMap(false) }
+  }
+
+  async function handleEditSubmit() {
+    if (!editBookingItem) return
+    const unchanged =
+      editDate === editBookingItem.eventDate.slice(0, 10) &&
+      editGuests === editBookingItem.guests &&
+      editLocation.trim() === (editBookingItem.venue ?? "") &&
+      editNotes.trim() === (editBookingItem.notes ?? "") &&
+      editLat === (editBookingItem.eventLat ?? null) &&
+      editLng === (editBookingItem.eventLng ?? null)
+    if (unchanged) { toast.info("No changes to save. Booking already up to date."); return }
+    setBusyId(editBookingItem._id)
+    try {
+      const updated = await editBooking(editBookingItem._id, {
+        eventDate: editDate, totalGuests: editGuests,
+        eventLocation: editLocation.trim(), notes: editNotes.trim(),
+        eventLat: editLat, eventLng: editLng,
+      })
+      setBookings((prev) => prev.map((item) => (item._id === updated._id ? updated : item)))
+      toast.success("Booking updated successfully.")
+      setEditBookingItem(null)
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not update booking.")
+    } finally { setBusyId(null) }
   }
 
   return (
@@ -468,6 +528,14 @@ export function CustomerBookingsView() {
                   <Eye aria-hidden="true" className="size-4 text-[#C9A24B]" />
                   View Details
                 </Link>
+                {booking.status !== "Rejected" && booking.status !== "Cancelled" && (
+                  <button type="button" role="menuitem"
+                    onClick={() => { setOpenMenu(null); openEdit(booking) }}
+                    className={itemClass}>
+                    <Pencil aria-hidden="true" className="size-4 text-[#C9A24B]" />
+                    Edit Booking
+                  </button>
+                )}
                 {booking.status === "Pending" && (
                   <button
                     type="button"
@@ -563,6 +631,111 @@ export function CustomerBookingsView() {
           </button>
         </div>
       </div>
+
+
+      {/* Edit Booking dialog — Pending free edit, approved hole manager info */}
+      {editBookingItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+          <div className="my-auto w-full max-w-lg rounded-2xl border border-border bg-card p-5 shadow-xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="font-serif text-lg font-bold">Edit Booking</h2>
+                <p className="mt-0.5 text-xs break-words text-muted-foreground">
+                  {editBookingItem.packageName} · {editBookingItem.bookingId} · {editBookingItem.status}
+                </p>
+              </div>
+              <button type="button" aria-label="Close edit" onClick={() => setEditBookingItem(null)}
+                className="rounded-lg p-1 text-muted-foreground hover:text-foreground">
+                <X aria-hidden="true" className="size-4" />
+              </button>
+            </div>
+            {editBookingItem.status !== "Pending" ? (
+              <div className="mt-4 space-y-3">
+                <p className="rounded-xl bg-muted/60 p-3 text-sm">
+                  This booking is already approved, so editing is off. To change
+                  the date, guests, or location, please contact the manager.
+                </p>
+                <div className="rounded-xl border border-border p-4">
+                  <p className="font-serif font-semibold break-words">
+                    {editBookingItem.managerBusinessName || editBookingItem.managerName || "BANQUORA Catering Partner"}
+                  </p>
+                  {editBookingItem.managerName && editBookingItem.managerBusinessName && (
+                    <p className="mt-0.5 text-xs text-muted-foreground">{editBookingItem.managerName}</p>
+                  )}
+                  <p className="mt-3 flex items-center gap-2 text-sm break-all">
+                    <Mail aria-hidden="true" className="size-4 shrink-0 text-[#C9A24B]" />
+                    {editBookingItem.managerBusinessEmail || editBookingItem.managerEmail || "Email not provided yet"}
+                  </p>
+                  <p className="mt-2 flex items-center gap-2 text-sm">
+                    <Phone aria-hidden="true" className="size-4 shrink-0 text-[#C9A24B]" />
+                    {editBookingItem.managerPhone || "Phone not provided yet"}
+                  </p>
+                </div>
+                <div className="flex justify-end">
+                  <button type="button" onClick={() => setEditBookingItem(null)}
+                    className="h-9 rounded-lg bg-[#541C2C] px-4 text-xs font-semibold text-[#FAF5ED]">Close</button>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-4 space-y-3">
+                <p className="text-xs text-muted-foreground">Pending booking — editing is free. Total updates automatically.</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="text-xs font-semibold">Event date
+                    <input type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)}
+                      className="mt-1 h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-[#C9A24B]" />
+                  </label>
+                  <label className="text-xs font-semibold">Guests
+                    <input type="number" min={1} value={editGuests}
+                      onChange={(e) => setEditGuests(Number(e.target.value))}
+                      className="mt-1 h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-[#C9A24B]" />
+                  </label>
+                </div>
+                <label className="block text-xs font-semibold">Event location
+                  <span className="mt-1 flex gap-2">
+                    <input value={editLocation} onChange={(e) => setEditLocation(e.target.value)}
+                      placeholder="e.g. Central Park, New York"
+                      className="h-10 flex-1 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-[#C9A24B]" />
+                    <button type="button" disabled={isSearchingMap} onClick={() => void searchMapLocation()}
+                      className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-border px-3 text-xs font-semibold disabled:opacity-50">
+                      <MapPin aria-hidden="true" className="size-4 text-[#C9A24B]" />
+                      {isSearchingMap ? "Searching..." : "Find on Map"}
+                    </button>
+                  </span>
+                </label>
+                {editLat !== null && editLng !== null && (
+                  <div className="overflow-hidden rounded-xl border border-border">
+                    <iframe title="Event location map" loading="lazy" className="h-44 w-full"
+                      src={`https://www.openstreetmap.org/export/embed.html?bbox=${editLng - 0.01}%2C${editLat - 0.01}%2C${editLng + 0.01}%2C${editLat + 0.01}&layer=mapnik&marker=${editLat}%2C${editLng}`} />
+                    <a href={`https://www.openstreetmap.org/?mlat=${editLat}&mlon=${editLng}#map=15/${editLat}/${editLng}`}
+                      target="_blank" rel="noreferrer"
+                      className="block bg-muted/50 px-3 py-2 text-xs font-semibold text-[#541C2C] dark:text-[#C9A24B]">
+                      Open this location in OpenStreetMap
+                    </a>
+                  </div>
+                )}
+                <label className="block text-xs font-semibold">Special requirements
+                  <textarea value={editNotes} onChange={(e) => setEditNotes(e.target.value)} rows={3}
+                    placeholder="Dietary preferences, spice level, or venue access notes..."
+                    className="mt-1 w-full rounded-xl border border-border bg-background p-3 text-sm outline-none focus:border-[#C9A24B]" />
+                </label>
+                <div className="flex items-center justify-between rounded-xl bg-muted/60 px-3 py-2.5 text-sm">
+                  <span>{formatUsd(editBookingItem.pricePerPerson)} × {editGuests || 0} guests</span>
+                  <span className="font-serif font-bold">{formatUsd(editBookingItem.pricePerPerson * (editGuests || 0))}</span>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button type="button" onClick={() => setEditBookingItem(null)}
+                    className="h-9 rounded-lg border border-border px-4 text-xs font-semibold">Cancel</button>
+                  <button type="button" disabled={busyId === editBookingItem._id}
+                    onClick={() => void handleEditSubmit()}
+                    className="h-9 rounded-lg bg-[#541C2C] px-4 text-xs font-semibold text-[#FAF5ED] disabled:opacity-50">
+                    {busyId === editBookingItem._id ? "Saving..." : "Save Changes"}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Review dialog */}
       {reviewBooking && (

@@ -79,3 +79,22 @@ export async function cancelBooking(id: string) {
   })
   return mapBooking(booking)
 }
+
+export interface EditBookingData {
+  eventDate: string
+  totalGuests: number
+  eventLocation?: string
+  notes?: string
+  eventLat?: number | null
+  eventLng?: number | null
+}
+
+// Pending booking free edit. Approved hole server 400 dibe.
+// Total server abar hisab korbe: pricePerPerson x totalGuests.
+export async function editBooking(id: string, data: EditBookingData) {
+  const booking = await apiFetch<Booking>(`/api/bookings/${id}/edit`, {
+    method: "PATCH",
+    body: data,
+  })
+  return mapBooking(booking)
+}

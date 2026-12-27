@@ -59,6 +59,12 @@ export interface CateringService {
   // Je manager package-ta baniyeche
   managerId?: string
   managerEmail?: string
+  managerName?: string
+  managerBusinessName?: string
+  managerBusinessEmail?: string
+  managerPhone?: string
+  eventLat?: number | null
+  eventLng?: number | null
   createdAt: string
   updatedAt?: string
 }
@@ -77,6 +83,12 @@ export interface Booking {
   customerSince?: string
   managerId?: string
   managerEmail?: string
+  managerName?: string
+  managerBusinessName?: string
+  managerBusinessEmail?: string
+  managerPhone?: string
+  eventLat?: number | null
+  eventLng?: number | null
   eventDate: string
   eventLocation?: string
   phone?: string
