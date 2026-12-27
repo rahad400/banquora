@@ -89,6 +89,22 @@ export function CustomerBookingDetailsView({ bookingId }: { bookingId: string })
     }
   }, [bookingId])
 
+  // Manager stage Completed korle page khola thakleo Pay button asbe:
+  // window-te fire ashle / 30 second por por fresh booking ano.
+  React.useEffect(() => {
+    const refresh = () => {
+      getBookingById(bookingId)
+        .then((data) => setBooking(data))
+        .catch(() => {})
+    }
+    window.addEventListener("focus", refresh)
+    const timer = window.setInterval(refresh, 30000)
+    return () => {
+      window.removeEventListener("focus", refresh)
+      window.clearInterval(timer)
+    }
+  }, [bookingId])
+
   async function handlePay() {
     if (!booking) return
     setIsPaying(true)

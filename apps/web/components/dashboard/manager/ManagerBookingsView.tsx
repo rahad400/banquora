@@ -38,6 +38,14 @@ import {
 import { getProfile } from "@/lib/services/profile-api"
 
 const PAGE_SIZE = 6
+
+// Manager stage flow: Confirmed -> Preparation -> In Progress -> Completed.
+// Completed dile customer-er Pay button khulbe (pay-after-completion).
+const NEXT_STAGE: Partial<Record<BookingStatus, BookingStatus>> = {
+  Confirmed: "Preparation",
+  Preparation: "In Progress",
+  "In Progress": "Completed",
+}
 type BookingTab = "pending" | "confirmed" | "rejected" | "all"
 
 const STATUS_BADGE_STYLES: Record<BookingStatus, string> = {
@@ -129,7 +137,7 @@ export function ManagerBookingsView() {
   // Accept/Reject AlertDialog confirm
   const [confirmAction, setConfirmAction] = React.useState<{
     booking: Booking
-    nextStatus: "Confirmed" | "Rejected"
+    nextStatus: BookingStatus
   } | null>(null)
 
   const partnerLabel =
@@ -178,7 +186,7 @@ export function ManagerBookingsView() {
 
   async function handleStatusChange(
     booking: Booking,
-    nextStatus: "Confirmed" | "Rejected"
+    nextStatus: BookingStatus
   ) {
     setActionBookingId(null)
     if (updatingId === booking._id) return
@@ -187,7 +195,17 @@ export function ManagerBookingsView() {
     setUpdatingId(booking._id)
     setBookings((prev) =>
       prev.map((item) =>
-        item._id === booking._id ? { ...item, status: nextStatus } : item
+        item._id === booking._id
+          ? {
+              ...item,
+              status: nextStatus,
+              bookingStatus: nextStatus,
+              paymentStatus:
+                nextStatus === "Completed" && item.paymentStatus !== "Paid"
+                  ? "Awaiting Payment"
+                  : item.paymentStatus,
+            }
+          : item
       )
     )
     if (selectedBooking?._id === booking._id) {
@@ -195,11 +213,19 @@ export function ManagerBookingsView() {
     }
 
     try {
-      await updateBookingStatus(booking._id, nextStatus)
+      const updated = await updateBookingStatus(booking._id, nextStatus)
+      // Server theke asha real status diye list update (dynamic, reload charai)
+      setBookings((prev) =>
+        prev.map((item) => (item._id === booking._id ? updated : item))
+      )
       toast.success(
         nextStatus === "Confirmed"
           ? `Booking ${booking.bookingId} accepted.`
-          : `Booking ${booking.bookingId} rejected.`
+          : nextStatus === "Rejected"
+            ? `Booking ${booking.bookingId} rejected.`
+            : nextStatus === "Completed"
+              ? `Booking ${booking.bookingId} completed. Customer can now pay.`
+              : `Booking ${booking.bookingId} updated to ${nextStatus}.`
       )
     } catch (error) {
       setBookings(previous)
@@ -635,6 +661,11 @@ export function ManagerBookingsView() {
               <Link href={`/dashboard/manager/bookings/${actionBooking._id}`} onClick={() => setActionBookingId(null)} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted">
                 <Eye className="size-4 text-[#C9A24B]" /> View Details
               </Link>
+              {NEXT_STAGE[actionBooking.status] && (
+                <button type="button" disabled={updatingId === actionBooking._id} onClick={() => setConfirmAction({ booking: actionBooking, nextStatus: NEXT_STAGE[actionBooking.status] as BookingStatus })} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#541C2C] transition-colors hover:bg-muted disabled:opacity-50 dark:text-[#D4B05E]">
+                  <Check className="size-4" /> Update Stage to {NEXT_STAGE[actionBooking.status]}
+                </button>
+              )}
               {actionBooking.status === "Pending" && (
                 <>
                   <button type="button" disabled={updatingId === actionBooking._id} onClick={() => setConfirmAction({ booking: actionBooking, nextStatus: "Confirmed" })} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#541C2C] transition-colors hover:bg-muted disabled:opacity-50 dark:text-[#D4B05E]">
@@ -803,16 +834,24 @@ export function ManagerBookingsView() {
             <AlertDialogTitle>
               {confirmAction?.nextStatus === "Confirmed"
                 ? "Accept this booking?"
-                : "Reject this booking?"}
+                : confirmAction?.nextStatus === "Rejected"
+                  ? "Reject this booking?"
+                  : `Update stage to ${confirmAction?.nextStatus}?`}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirmAction
-                ? `${confirmAction.booking.packageName} (${confirmAction.booking.bookingId}) from ${confirmAction.booking.customerName} will be ${confirmAction.nextStatus === "Confirmed" ? "confirmed" : "rejected"}.`
+                ? confirmAction.nextStatus === "Completed"
+                  ? `${confirmAction.booking.packageName} (${confirmAction.booking.bookingId}) will be marked Completed. The customer can then pay the full amount.`
+                  : `${confirmAction.booking.packageName} (${confirmAction.booking.bookingId}) from ${confirmAction.booking.customerName} will move to ${confirmAction.nextStatus}.`
                 : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep Pending</AlertDialogCancel>
+            <AlertDialogCancel>
+              {confirmAction?.booking.status === "Pending"
+                ? "Keep Pending"
+                : "Keep Current Stage"}
+            </AlertDialogCancel>
             <AlertDialogAction
               disabled={
                 confirmAction !== null &&
@@ -832,7 +871,9 @@ export function ManagerBookingsView() {
             >
               {confirmAction?.nextStatus === "Confirmed"
                 ? "Accept Booking"
-                : "Reject Request"}
+                : confirmAction?.nextStatus === "Rejected"
+                  ? "Reject Request"
+                  : `Update to ${confirmAction?.nextStatus}`}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

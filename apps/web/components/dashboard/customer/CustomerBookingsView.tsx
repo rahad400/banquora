@@ -125,6 +125,22 @@ export function CustomerBookingsView() {
     }
   }, [])
 
+  // Manager stage bodlale list-o fresh hobe (Completed hole Pay Now asbe):
+  // window-te fire ashle / 30 second por por fresh data ano.
+  React.useEffect(() => {
+    const refresh = () => {
+      getMyBookings()
+        .then((data) => setBookings(data))
+        .catch(() => {})
+    }
+    window.addEventListener("focus", refresh)
+    const timer = window.setInterval(refresh, 30000)
+    return () => {
+      window.removeEventListener("focus", refresh)
+      window.clearInterval(timer)
+    }
+  }, [])
+
   function countFor(status: BookingStatus | null): number {
     if (!status) return bookings.length
     return bookings.filter((booking) => booking.status === status).length

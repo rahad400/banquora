@@ -1,14 +1,13 @@
 import type { Metadata } from "next"
-import { CalendarCheck } from "lucide-react"
 import { DashboardPageHeading } from "@/components/dashboard/DashboardPageHeading"
-import { TableShell } from "@/components/dashboard/TableShell"
+import { ManagerEventsView } from "@/components/dashboard/manager/ManagerEventsView"
 
 export const metadata: Metadata = {
   title: "Confirmed Events | BANQUORA",
 }
 
-// Empty table shell for now. Real rows will come from the server API
-// (see dosc/API_CONNECTION.md for which endpoint feeds this page).
+// Dynamic confirmed events: ekhan thekei stage update hoy,
+// Completed dile customer Pay korte parbe.
 export default function ManagerEventsPage() {
   return (
     <div className="space-y-6">
@@ -17,12 +16,7 @@ export default function ManagerEventsPage() {
         title="Confirmed Events"
         description="Accepted bookings you are preparing for, in event-date order."
       />
-      <TableShell
-        icon={CalendarCheck}
-        columns={["Customer", "Package", "Event Date", "Guests", "Total (USD)", "Payment", "Action"]}
-        emptyTitle="No confirmed events yet"
-        emptyDescription="Accept a booking request and the event will appear here."
-      />
+      <ManagerEventsView />
     </div>
   )
 }
