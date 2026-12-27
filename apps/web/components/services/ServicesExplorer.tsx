@@ -14,7 +14,7 @@ const PRICE_CHIPS = [
   { label: "$25-$35", min: 25, max: 35 },
   { label: "$35+", min: 35, max: 50 },
 ]
-const PAGE_SIZE = 10
+const PAGE_SIZE = 8
 type SortOption = "newest" | "price-low" | "price-high" | "guests-low"
 
 // Public catering services: real server data, reference layout, easy filter logic.
@@ -209,7 +209,7 @@ export function ServicesExplorer() {
             </div>
           ) : (
             <>
-              <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+              <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4">
                 {pageServices.map((service) => (
                   <article key={service._id} className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#E7DCC8] bg-white shadow-xs transition hover:-translate-y-1 hover:shadow-md dark:border-border dark:bg-card">
                     {service.imageUrl ? (
