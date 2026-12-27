@@ -197,7 +197,7 @@ export function ManagerOverview({
           </h1>
         </div>
         <Link
-          href="/dashboard/manager/packages/create"
+          href="/dashboard/manager/services/create"
           className={cn(
             buttonVariants({ variant: "default" }),
             "h-10 w-fit gap-2 rounded-lg bg-[#541C2C] px-4 text-sm font-semibold text-white hover:bg-[#421522] dark:bg-[#7D2940] dark:text-[#FAF5ED] dark:hover:bg-[#91314B]"
