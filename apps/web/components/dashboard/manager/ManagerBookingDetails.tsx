@@ -7,6 +7,16 @@ import * as React from "react"
 import Link from "next/link"
 import { ArrowLeft, ExternalLink, MapPin } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@workspace/ui/components/alert-dialog"
 import { useToast } from "@/components/shared/toast"
 import type { Booking, BookingStatus, CateringService } from "@/lib/api-types"
 import {
@@ -101,6 +111,9 @@ export function ManagerBookingDetails({ bookingId }: { bookingId: string }) {
   const [isLoading, setIsLoading] = React.useState(true)
   const [loadError, setLoadError] = React.useState<string | null>(null)
   const [isUpdating, setIsUpdating] = React.useState(false)
+  // Accept / Reject / Update Stage — AlertDialog confirm-er jonno
+  const [confirmStatus, setConfirmStatus] =
+    React.useState<BookingStatus | null>(null)
 
   React.useEffect(() => {
     let cancelled = false
@@ -137,12 +150,6 @@ export function ManagerBookingDetails({ bookingId }: { bookingId: string }) {
     if (nextStatus === booking.status) {
       toast.info("No changes to save. Booking already at this stage.")
       return
-    }
-    if (nextStatus === "Rejected") {
-      const confirmed = window.confirm(
-        `Reject booking request ${booking.bookingId}?`
-      )
-      if (!confirmed) return
     }
     const previous = booking
     setIsUpdating(true)
@@ -436,7 +443,7 @@ export function ManagerBookingDetails({ bookingId }: { bookingId: string }) {
                 <button
                   type="button"
                   disabled={isUpdating}
-                  onClick={() => void handleStatusChange("Confirmed")}
+                  onClick={() => setConfirmStatus("Confirmed")}
                   className="mt-4 h-11 w-full rounded-lg bg-[#541C2C] text-sm font-semibold text-white transition-colors hover:bg-[#6A2438] disabled:opacity-50 dark:bg-[#7D2940]"
                 >
                   Accept Booking Request
@@ -444,7 +451,7 @@ export function ManagerBookingDetails({ bookingId }: { bookingId: string }) {
                 <button
                   type="button"
                   disabled={isUpdating}
-                  onClick={() => void handleStatusChange("Rejected")}
+                  onClick={() => setConfirmStatus("Rejected")}
                   className="mt-2.5 h-11 w-full rounded-lg border border-red-300 text-sm font-semibold text-red-700 transition-colors hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/40"
                 >
                   Reject Request
@@ -460,7 +467,7 @@ export function ManagerBookingDetails({ bookingId }: { bookingId: string }) {
                 <button
                   type="button"
                   disabled={isUpdating}
-                  onClick={() => void handleStatusChange(nextStage)}
+                  onClick={() => setConfirmStatus(nextStage)}
                   className="mt-4 h-11 w-full rounded-lg bg-[#541C2C] text-sm font-semibold text-white transition-colors hover:bg-[#6A2438] disabled:opacity-50 dark:bg-[#7D2940]"
                 >
                   Update Stage to {nextStage}
@@ -570,6 +577,64 @@ export function ManagerBookingDetails({ bookingId }: { bookingId: string }) {
           </section>
         </div>
       </div>
+
+      {/* Accept / Reject / Update Stage — AlertDialog confirm */}
+      <AlertDialog
+        open={confirmStatus !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmStatus(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirmStatus === "Confirmed"
+                ? "Accept this booking?"
+                : confirmStatus === "Rejected"
+                  ? "Reject this booking?"
+                  : confirmStatus === "Completed"
+                    ? "Mark event as Completed?"
+                    : `Update stage to ${confirmStatus}?`}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmStatus === "Completed"
+                ? `${booking.packageName} (${booking.bookingId}) will be marked Completed. The customer can then pay the full amount of ${formatUsd(total)}.`
+                : confirmStatus
+                  ? `${booking.packageName} (${booking.bookingId}) from ${customerName} will move from ${booking.status} to ${confirmStatus}.`
+                  : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              {booking.status === "Pending"
+                ? "Keep Pending"
+                : "Keep Current Stage"}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isUpdating}
+              className={
+                confirmStatus === "Rejected"
+                  ? "bg-red-600 text-white hover:bg-red-700"
+                  : undefined
+              }
+              onClick={() => {
+                if (!confirmStatus) return
+                const nextStatus = confirmStatus
+                setConfirmStatus(null)
+                void handleStatusChange(nextStatus)
+              }}
+            >
+              {confirmStatus === "Confirmed"
+                ? "Accept Booking"
+                : confirmStatus === "Rejected"
+                  ? "Reject Request"
+                  : confirmStatus === "Completed"
+                    ? "Yes, Mark Completed"
+                    : `Update to ${confirmStatus}`}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
