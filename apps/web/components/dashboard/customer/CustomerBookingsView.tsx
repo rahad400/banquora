@@ -141,15 +141,22 @@ export function CustomerBookingsView() {
     }
   }, [])
 
+  // Paid booking My Bookings-e thakbe na — oigula Payments Paid tab-e
+  // receipt PDF + review shoho thakbe.
+  const visibleBookings = bookings.filter(
+    (booking) =>
+      !(booking.status === "Completed" && booking.paymentStatus === "Paid")
+  )
+
   function countFor(status: BookingStatus | null): number {
-    if (!status) return bookings.length
-    return bookings.filter((booking) => booking.status === status).length
+    if (!status) return visibleBookings.length
+    return visibleBookings.filter((booking) => booking.status === status).length
   }
 
   const filteredBookings = React.useMemo(() => {
     const tab = TABS.find((item) => item.value === activeTab)
     const query = filters.search.trim().toLowerCase()
-    const list = bookings.filter((booking) => {
+    const list = visibleBookings.filter((booking) => {
       if (tab?.status && booking.status !== tab.status) return false
       if (!query) return true
       return (
@@ -163,7 +170,7 @@ export function CustomerBookingsView() {
         new Date(a.eventDate).getTime() - new Date(b.eventDate).getTime()
       return sort === "latest" ? -diff : diff
     })
-  }, [bookings, activeTab, filters.search, sort])
+  }, [visibleBookings, activeTab, filters.search, sort])
 
   const totalPages = Math.max(1, Math.ceil(filteredBookings.length / PAGE_SIZE))
   const currentPage = Math.min(
@@ -305,7 +312,7 @@ export function CustomerBookingsView() {
           <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             My Bookings{" "}
             <span className="text-base font-normal text-muted-foreground">
-              ({bookings.length} bookings)
+              ({visibleBookings.length} bookings)
             </span>
           </h1>
         </div>
@@ -411,11 +418,11 @@ export function CustomerBookingsView() {
                     <CalendarCheck aria-hidden="true" className="mx-auto size-8 text-[#C9A24B]" />
                     <p className="mt-3 font-serif text-lg font-semibold">No bookings found</p>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      {bookings.length === 0
+                      {visibleBookings.length === 0
                         ? "When you book a catering package, it will appear here."
                         : "No booking matches this tab or search."}
                     </p>
-                    {bookings.length === 0 ? (
+                    {visibleBookings.length === 0 ? (
                       <Link
                         href="/dashboard/customer/explore"
                         className="mt-4 inline-flex rounded-lg bg-[#541C2C] px-4 py-2 text-xs font-semibold text-[#FAF5ED]"

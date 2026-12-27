@@ -9,6 +9,8 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import {
   CreditCard,
+  Download,
+  Star,
   FileCheck2,
   Lock,
   ShieldCheck,
@@ -18,12 +20,14 @@ import {
 import { motion, useReducedMotion } from "motion/react"
 import { EmptyState } from "@/components/dashboard/EmptyState"
 import { useToast } from "@/components/shared/toast"
-import type { Booking, Payment } from "@/lib/api-types"
+import type { Booking, Payment, Review } from "@/lib/api-types"
 import { getMyBookings } from "@/lib/services/bookings-api"
 import {
   createPaymentCheckout,
   getMyPayments,
 } from "@/lib/services/payments-api"
+import { createReview, getMyReviews } from "@/lib/services/reviews-api"
+import { useQueryFilters } from "@/lib/use-query-filters"
 
 function formatUsd(amount: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -55,6 +59,77 @@ interface HistoryRow {
   method: string
   amount: number
   status: "Paid" | "Pending" | "Failed" | "Refunded"
+  customerName: string
+  customerEmail: string
+  guests: number
+  eventDate: string
+}
+
+// Paid receipt PDF — kono library chara simple PDF banai, browser download kore.
+function escapePdfText(text: string): string {
+  return text
+    .replace(/[^\x20-\x7E]/g, "-")
+    .replace(/\\/g, "\\\\")
+    .replace(/\(/g, "\\(")
+    .replace(/\)/g, "\\)")
+}
+
+function downloadReceiptPdf(row: HistoryRow) {
+  const lines = [
+    "BANQUORA",
+    "Payment Receipt",
+    "",
+    `Customer Name: ${row.customerName}`,
+    `Email: ${row.customerEmail}`,
+    `Booking ID: ${row.bookingCode}`,
+    `Package Name: ${row.packageName}`,
+    `Caterer: ${row.caterer}`,
+    `Event Date: ${formatDate(row.eventDate)}`,
+    `Guests: ${row.guests}`,
+    `Transaction ID: ${row.transactionId}`,
+    `Payment Method: ${row.method}`,
+    `Payment Status: Paid`,
+    `Paid Date: ${formatDate(row.date)}`,
+    "",
+    `Total Amount Paid: ${formatUsd(row.amount)}`,
+    "",
+    "Thank you for choosing BANQUORA.",
+    "Where Every Event Becomes a Banquet",
+  ]
+  const textCommands = lines
+    .map((line, index) => {
+      const size = index === 0 ? 22 : index === 1 ? 16 : 12
+      return `/F1 ${size} Tf (${escapePdfText(line)}) Tj 0 -${index === 0 ? 30 : 22} Td`
+    })
+    .join("\n")
+  const stream = `BT 56 780 Td\n${textCommands}\nET`
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
+  ]
+  let pdf = "%PDF-1.4\n"
+  const offsets: number[] = []
+  objects.forEach((object, index) => {
+    offsets.push(pdf.length)
+    pdf += `${index + 1} 0 obj\n${object}\nendobj\n`
+  })
+  const xrefStart = pdf.length
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
+  for (const offset of offsets) {
+    pdf += `${String(offset).padStart(10, "0")} 00000 n \n`
+  }
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`
+  const url = URL.createObjectURL(
+    new Blob([pdf], { type: "application/pdf" })
+  )
+  const link = document.createElement("a")
+  link.href = url
+  link.download = `BANQUORA-receipt-${row.bookingCode}.pdf`
+  link.click()
+  URL.revokeObjectURL(url)
 }
 
 function statusBadgeClass(status: HistoryRow["status"]): string {
@@ -75,15 +150,27 @@ export function CustomerPaymentsView() {
   const [isLoading, setIsLoading] = React.useState(true)
   const [loadError, setLoadError] = React.useState<string | null>(null)
   const [payingId, setPayingId] = React.useState<string | null>(null)
+  const [reviews, setReviews] = React.useState<Review[]>([])
+  const [reviewRow, setReviewRow] = React.useState<HistoryRow | null>(null)
+  const [reviewRating, setReviewRating] = React.useState(5)
+  const [reviewComment, setReviewComment] = React.useState("")
+  const [isSubmittingReview, setIsSubmittingReview] = React.useState(false)
+  // Paid / Unpaid toggle URL query-te thake: ?payment=paid
+  const { values: filters, setValue: setFilter } = useQueryFilters({
+    payment: "unpaid",
+  })
+  const activePayment = filters.payment === "paid" ? "paid" : "unpaid"
 
   const loadData = React.useCallback(async () => {
     try {
-      const [bookingData, paymentData] = await Promise.all([
+      const [bookingData, paymentData, reviewData] = await Promise.all([
         getMyBookings(),
         getMyPayments().catch(() => [] as Payment[]),
+        getMyReviews().catch(() => [] as Review[]),
       ])
       setBookings(bookingData)
       setPayments(paymentData)
+      setReviews(reviewData)
       setLoadError(null)
     } catch (error) {
       setLoadError(
@@ -131,6 +218,34 @@ export function CustomerPaymentsView() {
         error instanceof Error ? error.message : "Could not start checkout."
       )
       setPayingId(null)
+    }
+  }
+
+  // Review shudhu Paid booking-e, ek booking-e ekbar-i (server-o check kore).
+  async function handleReviewSubmit() {
+    if (!reviewRow || isSubmittingReview) return
+    if (!reviewComment.trim()) {
+      toast.error("Please write a short review comment.")
+      return
+    }
+    setIsSubmittingReview(true)
+    try {
+      const savedReview = await createReview({
+        bookingId: reviewRow.bookingDbId,
+        rating: reviewRating,
+        comment: reviewComment.trim(),
+      })
+      setReviews((prev) => [savedReview, ...prev])
+      setReviewRow(null)
+      setReviewComment("")
+      setReviewRating(5)
+      toast.success("Thank you! Your review was submitted.")
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not submit review."
+      )
+    } finally {
+      setIsSubmittingReview(false)
     }
   }
 
@@ -188,6 +303,10 @@ export function CustomerPaymentsView() {
       method: "Card Payment",
       amount: payment.amount,
       status: payment.status,
+      customerName: booking?.customerName || payment.customerEmail || "Customer",
+      customerEmail: booking?.customerEmail || payment.customerEmail || "",
+      guests: booking?.guests ?? 0,
+      eventDate: booking?.eventDate || payment.createdAt,
     }
   })
   for (const booking of [...payableBookings, ...paidBookings]) {
@@ -208,11 +327,20 @@ export function CustomerPaymentsView() {
       method: "Card Payment",
       amount: booking.totalPrice,
       status: booking.paymentStatus === "Paid" ? "Paid" : "Pending",
+      customerName: booking.customerName,
+      customerEmail: booking.customerEmail,
+      guests: booking.guests,
+      eventDate: booking.eventDate,
     })
   }
   historyRows.sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
   )
+
+  const paidRows = historyRows.filter((row) => row.status === "Paid")
+  const unpaidRows = historyRows.filter((row) => row.status !== "Paid")
+  const visibleRows = activePayment === "paid" ? paidRows : unpaidRows
+  const reviewedBookingIds = new Set(reviews.map((review) => review.bookingId))
 
   const kpis = [
     {
@@ -287,7 +415,8 @@ export function CustomerPaymentsView() {
       </div>
 
       {/* Ready for Payment banner — Completed + Unpaid booking */}
-      {payableBookings.map((booking) => (
+      {activePayment === "unpaid" &&
+        payableBookings.map((booking) => (
         <motion.section
           key={booking._id}
           initial={reduceMotion ? false : { opacity: 0, y: 16 }}
@@ -342,29 +471,64 @@ export function CustomerPaymentsView() {
             </motion.button>
           </div>
         </motion.section>
-      ))}
+        ))}
 
       {/* Payment History table — naam full wrap, truncate na */}
       <section>
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-serif text-xl font-bold">Payment History</h2>
-          <p className="text-xs text-muted-foreground">
-            {historyRows.length}{" "}
-            {historyRows.length === 1 ? "transaction" : "transactions"}
-          </p>
+          <div className="flex items-center gap-3">
+            {/* Paid / Unpaid toggle */}
+            <div className="flex rounded-full border border-border bg-card p-1">
+              <button
+                type="button"
+                onClick={() => setFilter("payment", "unpaid")}
+                className={`h-8 rounded-full px-4 text-xs font-bold whitespace-nowrap transition-colors ${
+                  activePayment === "unpaid"
+                    ? "bg-[#541C2C] text-[#FAF5ED]"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Unpaid ({unpaidRows.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilter("payment", "paid")}
+                className={`h-8 rounded-full px-4 text-xs font-bold whitespace-nowrap transition-colors ${
+                  activePayment === "paid"
+                    ? "bg-emerald-600 text-white"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Paid ({paidRows.length})
+              </button>
+            </div>
+            <p className="text-xs whitespace-nowrap text-muted-foreground">
+              {visibleRows.length}{" "}
+              {visibleRows.length === 1 ? "transaction" : "transactions"}
+            </p>
+          </div>
         </div>
 
-        {historyRows.length === 0 ? (
+        {visibleRows.length === 0 ? (
           <div className="mt-4">
             <EmptyState
               icon={CreditCard}
-              title="No payments yet"
-              description="After a completed event, its Secure Checkout payment and receipt will appear here."
+              title={
+                activePayment === "paid"
+                  ? "No paid payments yet"
+                  : "No unpaid payments"
+              }
+              description={
+                activePayment === "paid"
+                  ? "After you pay for a completed event, its receipt PDF and review option will appear here."
+                  : "Completed events waiting for payment will appear here."
+              }
             />
           </div>
         ) : (
           <div className="mt-4 overflow-x-auto rounded-2xl border border-border bg-card">
-            <table className="w-full min-w-[820px] text-left text-sm">
+            <table className="w-full min-w-[980px] text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-[11px] tracking-wider text-muted-foreground uppercase">
                   <th className="px-4 py-3 font-bold whitespace-nowrap">Date</th>
@@ -376,10 +540,11 @@ export function CustomerPaymentsView() {
                     Amount
                   </th>
                   <th className="px-4 py-3 font-bold whitespace-nowrap">Status</th>
+                  <th className="px-4 py-3 font-bold whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {historyRows.map((row) => (
+                {visibleRows.map((row) => (
                   <tr key={row.key} className="align-top">
                     <td className="px-4 py-3.5 whitespace-nowrap">
                       {formatDate(row.date)}
@@ -419,6 +584,49 @@ export function CustomerPaymentsView() {
                         </span>
                       )}
                     </td>
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      {row.status === "Paid" ? (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              downloadReceiptPdf(row)
+                              toast.success("Receipt PDF downloaded.")
+                            }}
+                            className="inline-flex h-7 items-center gap-1 rounded-full border border-border px-2.5 text-xs font-bold whitespace-nowrap transition-colors hover:bg-muted"
+                          >
+                            <Download aria-hidden="true" className="size-3.5" />
+                            PDF
+                          </button>
+                          {reviewedBookingIds.has(row.bookingDbId) ? (
+                            <button
+                              type="button"
+                              disabled
+                              aria-disabled="true"
+                              className="inline-flex h-7 cursor-not-allowed items-center gap-1 rounded-full bg-muted px-2.5 text-xs font-bold whitespace-nowrap text-muted-foreground opacity-70"
+                            >
+                              <Star aria-hidden="true" className="size-3.5" />
+                              Reviewed
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setReviewRow(row)
+                                setReviewRating(5)
+                                setReviewComment("")
+                              }}
+                              className="inline-flex h-7 items-center gap-1 rounded-full bg-[#541C2C] px-2.5 text-xs font-bold whitespace-nowrap text-[#FAF5ED] transition-colors hover:bg-[#35121E]"
+                            >
+                              <Star aria-hidden="true" className="size-3.5" />
+                              Write a Review
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -426,6 +634,64 @@ export function CustomerPaymentsView() {
           </div>
         )}
       </section>
+
+      {/* Paid booking review dialog — center modal */}
+      {reviewRow && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-xl">
+            <h2 className="font-serif text-lg font-bold">Write a Review</h2>
+            <p className="mt-1 text-sm break-words text-muted-foreground">
+              {reviewRow.packageName} · #{reviewRow.bookingCode}
+            </p>
+            <div className="mt-4 flex items-center gap-1">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  aria-label={`${star} star rating`}
+                  onClick={() => setReviewRating(star)}
+                  className="p-0.5"
+                >
+                  <Star
+                    aria-hidden="true"
+                    className={`size-7 ${
+                      star <= reviewRating
+                        ? "fill-[#C8A46A] text-[#C8A46A]"
+                        : "text-muted-foreground"
+                    }`}
+                  />
+                </button>
+              ))}
+              <span className="ml-2 text-sm font-bold">{reviewRating}/5</span>
+            </div>
+            <textarea
+              value={reviewComment}
+              onChange={(event) => setReviewComment(event.target.value)}
+              rows={4}
+              placeholder="How was the food and service?"
+              className="mt-3 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-[#C8A46A]"
+            />
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={isSubmittingReview}
+                onClick={() => setReviewRow(null)}
+                className="h-9 rounded-lg border border-border px-4 text-sm font-bold disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isSubmittingReview}
+                onClick={() => void handleReviewSubmit()}
+                className="h-9 rounded-lg bg-[#541C2C] px-4 text-sm font-bold text-[#FAF5ED] disabled:opacity-50"
+              >
+                {isSubmittingReview ? "Submitting…" : "Submit Review"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
