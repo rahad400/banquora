@@ -19,7 +19,7 @@ import {
 } from "@/lib/services/bookings-api"
 import { getProfile } from "@/lib/services/profile-api"
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 6
 type BookingTab = "pending" | "confirmed" | "rejected" | "all"
 
 const STATUS_BADGE_STYLES: Record<BookingStatus, string> = {
