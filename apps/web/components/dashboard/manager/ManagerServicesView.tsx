@@ -6,8 +6,20 @@ import {
   MoreHorizontal,
   Plus,
   Search,
+  Trash2,
   UtensilsCrossed,
 } from "lucide-react"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+} from "@workspace/ui/components/alert-dialog"
 import { cn } from "@workspace/ui/lib/utils"
 import { useToast } from "@/components/shared/toast"
 import type { CateringService } from "@/lib/api-types"
@@ -41,6 +53,8 @@ export function ManagerServicesView() {
     React.useState<string>("All Categories")
   const [openMenuId, setOpenMenuId] = React.useState<string | null>(null)
   const [deletingId, setDeletingId] = React.useState<string | null>(null)
+  const [packageToDelete, setPackageToDelete] =
+    React.useState<CateringService | null>(null)
 
   const loadPackages = React.useCallback(async () => {
     setIsLoading(true)
@@ -91,10 +105,7 @@ export function ManagerServicesView() {
 
   async function handleDelete(pkg: CateringService) {
     setOpenMenuId(null)
-    const confirmed = window.confirm(
-      `Delete "${pkg.name}"? This cannot be undone.`
-    )
-    if (!confirmed) return
+    setPackageToDelete(null)
 
     const previous = packages
     setDeletingId(pkg._id)
@@ -317,7 +328,7 @@ export function ManagerServicesView() {
                       </button>
                       {isMenuOpen && (
                         <div className="absolute right-0 top-11 z-20 w-36 rounded-xl border border-border bg-popover p-1.5 shadow-lg">
-                          <button type="button" onClick={() => void handleDelete(pkg)} className="flex w-full items-center rounded-lg px-3 py-2 text-left text-xs font-medium text-red-600 transition-colors hover:bg-red-50 dark:hover:bg-red-950/40">Delete</button>
+                          <button type="button" onClick={() => { setOpenMenuId(null); setPackageToDelete(pkg) }} className="flex w-full items-center rounded-lg px-3 py-2 text-left text-xs font-medium text-red-600 transition-colors hover:bg-red-50 dark:hover:bg-red-950/40">Delete</button>
                         </div>
                       )}
                     </div>
@@ -328,6 +339,44 @@ export function ManagerServicesView() {
           </div>
         </div>
       )}
+
+      {/* Delete confirm: shadcn AlertDialog */}
+      <AlertDialog
+        open={packageToDelete !== null}
+        onOpenChange={(open) => {
+          if (!open && !deletingId) setPackageToDelete(null)
+        }}
+      >
+        <AlertDialogContent className="border-[#541C2C]/15 bg-[#FAF5ED] dark:border-white/10 dark:bg-popover">
+          <AlertDialogHeader>
+            <AlertDialogMedia>
+              <Trash2 aria-hidden="true" />
+            </AlertDialogMedia>
+            <AlertDialogTitle className="font-serif">
+              Delete this package?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {packageToDelete
+                ? `"${packageToDelete.name}" will be permanently deleted. This cannot be undone.`
+                : "This cannot be undone."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deletingId !== null}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={!packageToDelete || deletingId !== null}
+              onClick={() => {
+                if (packageToDelete) void handleDelete(packageToDelete)
+              }}
+              className="bg-red-600 text-white hover:bg-red-700"
+            >
+              {deletingId ? "Deleting..." : "Delete Package"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
