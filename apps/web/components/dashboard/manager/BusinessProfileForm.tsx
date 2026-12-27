@@ -83,8 +83,11 @@ export function BusinessProfileForm() {
   const [stats, setStats] = React.useState({ activePackages: 0, completedEvents: 0 })
   const [logoFile, setLogoFile] = React.useState<File | null>(null)
   const [logoPreview, setLogoPreview] = React.useState<string | null>(null)
+  const [coverFile, setCoverFile] = React.useState<File | null>(null)
+  const [coverPreview, setCoverPreview] = React.useState<string | null>(null)
   const [isDragging, setIsDragging] = React.useState(false)
   const logoInputRef = React.useRef<HTMLInputElement>(null)
+  const coverInputRef = React.useRef<HTMLInputElement>(null)
 
   // Step 1: profile + stats load
   React.useEffect(() => {
@@ -144,6 +147,22 @@ export function BusinessProfileForm() {
     setLogoPreview(file ? URL.createObjectURL(file) : null)
   }
 
+  function pickCover(file: File | null) {
+    if (file && !file.type.startsWith("image/")) {
+      toast.error("Please choose an image file.")
+      return
+    }
+    setCoverFile(file)
+    setCoverPreview(file ? URL.createObjectURL(file) : null)
+  }
+
+  function removeCover() {
+    setCoverFile(null)
+    setCoverPreview(null)
+    setField("coverUrl", "")
+    if (coverInputRef.current) coverInputRef.current.value = ""
+  }
+
   function removeLogo() {
     setLogoFile(null)
     setLogoPreview(null)
@@ -155,7 +174,10 @@ export function BusinessProfileForm() {
     setValues(savedValues)
     setLogoFile(null)
     setLogoPreview(null)
+    setCoverFile(null)
+    setCoverPreview(null)
     if (logoInputRef.current) logoInputRef.current.value = ""
+    if (coverInputRef.current) coverInputRef.current.value = ""
   }
 
   // Step 3: save
@@ -168,22 +190,29 @@ export function BusinessProfileForm() {
     setIsSaving(true)
     try {
       const nextLogoUrl = logoFile ? await uploadImageFile(logoFile) : values.logoUrl
+      const nextCoverUrl = coverFile ? await uploadImageFile(coverFile) : values.coverUrl
       const saved = await updateProfile({
         businessName: values.businessName.trim(),
         businessDescription: values.description.trim(),
         phone: values.phone.trim(),
         address: values.address.trim(),
         imageUrl: nextLogoUrl,
-        businessCoverUrl: values.coverUrl,
+        businessCoverUrl: nextCoverUrl,
         businessEmail: preserved.businessEmail,
         city: preserved.city,
         country: preserved.country,
       })
-      const nextValues = { ...values, logoUrl: saved.imageUrl ?? nextLogoUrl }
+      const nextValues = {
+        ...values,
+        logoUrl: saved.imageUrl ?? nextLogoUrl,
+        coverUrl: saved.businessCoverUrl ?? nextCoverUrl,
+      }
       setValues(nextValues)
       setSavedValues(nextValues)
       setLogoFile(null)
       setLogoPreview(null)
+      setCoverFile(null)
+      setCoverPreview(null)
       toast.success("Business profile saved successfully.")
     } catch (error: unknown) {
       toast.error(
@@ -206,6 +235,7 @@ export function BusinessProfileForm() {
   }
 
   const shownLogo = logoPreview ?? (values.logoUrl || null)
+  const shownCover = coverPreview ?? (values.coverUrl || null)
   const displayName = values.businessName.trim() || "Your Catering Business"
 
   return (
@@ -213,10 +243,10 @@ export function BusinessProfileForm() {
       {/* Left preview card — Figma moto */}
       <section className="overflow-hidden rounded-2xl border border-[#E7DCC8] bg-card shadow-[0_18px_50px_-28px_rgba(84,28,44,0.4)] dark:border-white/10">
         <div className="relative h-56 bg-gradient-to-br from-[#7D2940] via-[#541C2C] to-[#35121E]">
-          {values.coverUrl ? (
+          {shownCover ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={values.coverUrl}
+              src={shownCover}
               alt="Business cover"
               className="absolute inset-0 h-full w-full object-cover"
             />
@@ -225,6 +255,33 @@ export function BusinessProfileForm() {
               Business cover
             </div>
           )}
+          {/* Cover upload — ager moto visible button cover-er upor */}
+          <div className="absolute bottom-3 right-3 flex items-center gap-2">
+            {shownCover ? (
+              <button
+                type="button"
+                onClick={removeCover}
+                className="inline-flex h-9 items-center rounded-lg bg-black/55 px-3 text-xs font-semibold text-white backdrop-blur transition hover:bg-black/70"
+              >
+                Remove
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => coverInputRef.current?.click()}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white/95 px-3.5 text-xs font-semibold text-[#541C2C] shadow-md transition hover:bg-white"
+            >
+              <Camera className="size-4" />
+              {shownCover ? "Change cover" : "Upload cover"}
+            </button>
+            <input
+              ref={coverInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(event) => pickCover(event.target.files?.[0] ?? null)}
+            />
+          </div>
         </div>
         <div className="p-6">
           <div className="flex items-start justify-between gap-4">
