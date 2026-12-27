@@ -3,11 +3,18 @@
 import * as React from "react"
 import Link from "next/link"
 import {
+  Check,
   ClipboardList,
   Clock,
+  Eye,
+  Mail,
+  MapPin,
   MoreHorizontal,
+  Phone,
   Search,
+  Users,
   X,
+  XCircle,
 } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { useToast } from "@/components/shared/toast"
@@ -104,7 +111,7 @@ export function ManagerBookingsView() {
     setFilter("status", tab)
     setFilter("page", "1")
   }
-  const [openMenuId, setOpenMenuId] = React.useState<string | null>(null)
+  const [actionBookingId, setActionBookingId] = React.useState<string | null>(null)
   const [updatingId, setUpdatingId] = React.useState<string | null>(null)
   const [selectedBooking, setSelectedBooking] = React.useState<Booking | null>(
     null
@@ -141,38 +148,24 @@ export function ManagerBookingsView() {
     void loadBookings()
   }, [loadBookings])
 
-  // Close open "..." dropdown on outside click or Escape
+  // Action center dialog / details Escape diye bondho hoy
   React.useEffect(() => {
-    if (!openMenuId && !selectedBooking) return
-
-    function handleClickOutside(event: MouseEvent) {
-      if (!openMenuId) return
-      const target = event.target as HTMLElement | null
-      if (!target?.closest("[data-booking-menu]")) {
-        setOpenMenuId(null)
-      }
-    }
-
+    if (!actionBookingId && !selectedBooking) return
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setOpenMenuId(null)
+        setActionBookingId(null)
         setSelectedBooking(null)
       }
     }
-
-    document.addEventListener("mousedown", handleClickOutside)
     document.addEventListener("keydown", handleKeyDown)
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside)
-      document.removeEventListener("keydown", handleKeyDown)
-    }
-  }, [openMenuId, selectedBooking])
+    return () => document.removeEventListener("keydown", handleKeyDown)
+  }, [actionBookingId, selectedBooking])
 
   async function handleStatusChange(
     booking: Booking,
     nextStatus: "Confirmed" | "Rejected"
   ) {
-    setOpenMenuId(null)
+    setActionBookingId(null)
     if (updatingId === booking._id) return
 
     if (nextStatus === "Rejected") {
@@ -260,6 +253,8 @@ export function ManagerBookingsView() {
   )
 
   const hasActiveSearch = search.trim().length > 0
+  const actionBooking =
+    bookings.find((booking) => booking._id === actionBookingId) ?? null
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 pb-8">
@@ -450,7 +445,6 @@ export function ManagerBookingsView() {
                 pageBookings.map((booking) => {
                   const isPending = booking.status === "Pending"
                   const isBusy = updatingId === booking._id
-                  const isMenuOpen = openMenuId === booking._id
                   const computedTotal =
                     booking.totalPrice ||
                     booking.pricePerPerson * booking.guests
@@ -533,73 +527,17 @@ export function ManagerBookingsView() {
                         </span>
                       </td>
 
-                      {/* Actions: max 2 visible controls (Accept/View Details + "...") */}
+                      {/* Actions: shudhu ⋯ icon, click-e center dialog */}
                       <td className="px-4 py-4 text-right whitespace-nowrap">
-                        <div className="inline-flex flex-nowrap items-center justify-end gap-1.5 whitespace-nowrap">
-                          {isPending ? (
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() =>
-                                void handleStatusChange(booking, "Confirmed")
-                              }
-                              className="inline-flex h-7 shrink-0 items-center rounded-lg bg-[#541C2C] px-2.5 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#6A2438] disabled:opacity-50 dark:bg-[#7D2940] dark:hover:bg-[#93324D]"
-                            >
-                              Accept
-                            </button>
-                          ) : (
-                            <Link
-                              href={`/dashboard/manager/bookings/${booking._id}`}
-                              className="inline-flex h-7 shrink-0 items-center rounded-lg border border-border bg-background px-2.5 text-xs font-semibold whitespace-nowrap text-foreground transition-colors hover:border-[#C9A24B]"
-                            >
-                              View Details
-                            </Link>
-                          )}
-
-                          <div className="relative" data-booking-menu>
-                            <button
-                              type="button"
-                              aria-label={`More actions for ${booking.bookingId}`}
-                              aria-expanded={isMenuOpen}
-                              disabled={isBusy}
-                              onClick={() =>
-                                setOpenMenuId(isMenuOpen ? null : booking._id)
-                              }
-                              className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:border-[#C9A24B] disabled:opacity-50"
-                            >
-                              <MoreHorizontal
-                                aria-hidden="true"
-                                className="size-4"
-                              />
-                            </button>
-
-                            {isMenuOpen && (
-                              <div className="absolute right-0 top-9 z-20 w-40 rounded-xl border border-border bg-popover p-1.5 text-left shadow-lg">
-                                <Link
-                                  href={`/dashboard/manager/bookings/${booking._id}`}
-                                  onClick={() => setOpenMenuId(null)}
-                                  className="flex w-full items-center rounded-lg px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-                                >
-                                  View Details
-                                </Link>
-                                {isPending && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      void handleStatusChange(
-                                        booking,
-                                        "Rejected"
-                                      )
-                                    }
-                                    className="flex w-full items-center rounded-lg px-3 py-2 text-xs font-medium text-red-600 transition-colors hover:bg-red-50 dark:hover:bg-red-950/40"
-                                  >
-                                    Reject Request
-                                  </button>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                        </div>
+                        <button
+                          type="button"
+                          aria-label={`Actions for ${booking.bookingId}`}
+                          disabled={isBusy}
+                          onClick={() => setActionBookingId(booking._id)}
+                          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:border-[#C9A24B] disabled:opacity-50"
+                        >
+                          <MoreHorizontal aria-hidden="true" className="size-4" />
+                        </button>
                       </td>
                     </tr>
                   )
@@ -620,6 +558,86 @@ export function ManagerBookingsView() {
             <button type="button" disabled={currentPage <= 1} onClick={() => setFilter("page", String(currentPage - 1))} className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-3.5 text-xs font-semibold disabled:opacity-50">Previous</button>
             <span className="text-xs font-medium">Page {currentPage} of {totalPages}</span>
             <button type="button" disabled={currentPage >= totalPages} onClick={() => setFilter("page", String(currentPage + 1))} className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-3.5 text-xs font-semibold disabled:opacity-50">Next</button>
+          </div>
+        </div>
+      )}
+
+
+      {/* Action ⋯ center dialog: customer + package header, info, map, actions */}
+      {actionBooking && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Actions for ${actionBooking.bookingId}`}
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"
+          onClick={() => setActionBookingId(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-border bg-card shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3 border-b border-border p-5">
+              {actionBooking.customerImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={actionBooking.customerImage} alt={actionBooking.customerName} className="size-11 shrink-0 rounded-full object-cover" />
+              ) : (
+                <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[#541C2C]/10 text-sm font-semibold text-[#541C2C] dark:bg-[#C9A24B]/15 dark:text-[#D4B05E]">
+                  {getInitials(actionBooking.customerName)}
+                </span>
+              )}
+              <div className="min-w-0 flex-1">
+                <h2 className="font-serif text-lg leading-snug font-bold break-words text-foreground">
+                  {actionBooking.customerName}
+                </h2>
+                <p className="mt-0.5 text-sm leading-snug break-words text-muted-foreground">
+                  {actionBooking.packageName}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {actionBooking.bookingId} · {actionBooking.status}
+                </p>
+              </div>
+              <button type="button" aria-label="Close actions" onClick={() => setActionBookingId(null)} className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground hover:text-foreground">
+                <X aria-hidden="true" className="size-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2.5 p-5 text-sm">
+              <p className="flex items-center gap-2 break-all"><Mail className="size-4 shrink-0 text-[#C9A24B]" />{actionBooking.customerEmail || "Email not provided"}</p>
+              <p className="flex items-center gap-2"><Phone className="size-4 shrink-0 text-[#C9A24B]" />{actionBooking.phone || "Phone not provided yet"}</p>
+              <p className="flex items-center gap-2"><Users className="size-4 shrink-0 text-[#C9A24B]" />{actionBooking.guests} guests · {formatEventDate(actionBooking.eventDate)} · {formatUsd(actionBooking.totalPrice || actionBooking.pricePerPerson * actionBooking.guests)}</p>
+              {actionBooking.venue && (
+                <p className="flex items-start gap-2"><MapPin className="mt-0.5 size-4 shrink-0 text-[#C9A24B]" /><span className="break-words">{actionBooking.venue}</span></p>
+              )}
+              {actionBooking.eventLat != null && actionBooking.eventLng != null ? (
+                <div className="overflow-hidden rounded-xl border border-border">
+                  <iframe title="Event location map" loading="lazy" className="h-44 w-full"
+                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${actionBooking.eventLng - 0.01}%2C${actionBooking.eventLat - 0.01}%2C${actionBooking.eventLng + 0.01}%2C${actionBooking.eventLat + 0.01}&layer=mapnik&marker=${actionBooking.eventLat}%2C${actionBooking.eventLng}`} />
+                  <a href={`https://www.openstreetmap.org/?mlat=${actionBooking.eventLat}&mlon=${actionBooking.eventLng}#map=15/${actionBooking.eventLat}/${actionBooking.eventLng}`} target="_blank" rel="noreferrer" className="block px-3 py-2 text-xs font-semibold text-[#541C2C] hover:underline dark:text-[#D4B05E]">
+                    Open this location in OpenStreetMap
+                  </a>
+                </div>
+              ) : actionBooking.venue ? (
+                <a href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(actionBooking.venue)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#541C2C] hover:underline dark:text-[#D4B05E]">
+                  <MapPin className="size-3.5" /> View venue on Map
+                </a>
+              ) : null}
+            </div>
+
+            <div className="space-y-1 border-t border-border p-3">
+              <Link href={`/dashboard/manager/bookings/${actionBooking._id}`} onClick={() => setActionBookingId(null)} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted">
+                <Eye className="size-4 text-[#C9A24B]" /> View Details
+              </Link>
+              {actionBooking.status === "Pending" && (
+                <>
+                  <button type="button" disabled={updatingId === actionBooking._id} onClick={() => void handleStatusChange(actionBooking, "Confirmed")} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#541C2C] transition-colors hover:bg-muted disabled:opacity-50 dark:text-[#D4B05E]">
+                    <Check className="size-4" /> Accept Booking
+                  </button>
+                  <button type="button" disabled={updatingId === actionBooking._id} onClick={() => void handleStatusChange(actionBooking, "Rejected")} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50 dark:hover:bg-red-950/40">
+                    <XCircle className="size-4" /> Reject Request
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
