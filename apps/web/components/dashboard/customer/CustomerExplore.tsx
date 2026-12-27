@@ -8,7 +8,7 @@ import { getServices } from "@/lib/services/services-api"
 import type { CateringService } from "@/lib/api-types"
 import { useQueryFilters } from "@/lib/use-query-filters"
 
-const PAGE_SIZE = 6
+const PAGE_SIZE = 8
 const CATEGORIES = ["Wedding", "Corporate", "Birthday", "Outdoor", "Family"]
 
 export function CustomerExplore() {
@@ -125,7 +125,7 @@ export function CustomerExplore() {
       </section>
 
       {loading ? (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4">
           {Array.from({ length: 6 }).map((_, index) => (
             <div key={index} className="h-96 animate-pulse rounded-2xl bg-[#eadfcd] dark:bg-white/10" />
           ))}
@@ -142,7 +142,7 @@ export function CustomerExplore() {
           </button>
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4">
           {visible.map((item) => (
             <article key={item._id} className="overflow-hidden rounded-2xl border border-[#e3d5c0] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md dark:border-white/10 dark:bg-white/5">
               <div className="relative aspect-[4/3] bg-[#eadfcd]">
