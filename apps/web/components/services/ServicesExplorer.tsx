@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Check, ChevronLeft, ChevronRight, Search, SlidersHorizontal, Users } from "lucide-react"
+import { Check, ChevronLeft, ChevronRight, RotateCcw, Search, SearchX, SlidersHorizontal, Users } from "lucide-react"
 import type { CateringService } from "@/lib/api-types"
 import { getServices } from "@/lib/services/services-api"
 
@@ -165,7 +165,16 @@ export function ServicesExplorer() {
           ) : error ? (
             <div className="mt-6 rounded-2xl border border-destructive/30 bg-white p-6 text-center dark:bg-card"><h2 className="font-serif text-2xl font-bold">Services could not be loaded</h2><p className="mt-2 text-sm text-muted-foreground">{error}</p></div>
           ) : visibleServices.length === 0 ? (
-            <div className="mt-6 rounded-2xl border border-border bg-white p-10 text-center dark:bg-card"><h2 className="font-serif text-2xl font-bold">No catering packages found</h2><p className="mt-2 text-sm text-muted-foreground">Try another search, category, or price range.</p></div>
+            <div className="mt-6 flex flex-col items-center rounded-3xl border border-[#E7DCC8] bg-gradient-to-b from-white to-[#FAF5ED] px-6 py-14 text-center shadow-[0_18px_45px_-24px_rgba(84,28,44,0.35)] dark:border-border dark:from-card dark:to-card">
+              <span className="flex size-16 items-center justify-center rounded-full border border-[#C8A46A]/60 bg-[#FAF5ED] text-[#9A7B4F] shadow-[inset_0_0_0_6px_rgba(200,164,106,0.12)] dark:bg-background">
+                <SearchX className="size-7" aria-hidden="true" />
+              </span>
+              <h2 className="mt-6 font-serif text-3xl font-bold text-[#35121E] dark:text-foreground">No catering packages found</h2>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">No package matches your current search and filters. Try a different keyword, category, or a wider price range.</p>
+              <button type="button" onClick={resetFilters} className="mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-[#541C2C] px-6 text-sm font-semibold text-[#FAF5ED] shadow-sm transition hover:bg-[#6B2438] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8A46A]">
+                <RotateCcw className="size-4" aria-hidden="true" /> Reset Filters
+              </button>
+            </div>
           ) : (
             <>
               <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
