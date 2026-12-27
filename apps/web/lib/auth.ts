@@ -35,7 +35,21 @@ function createAuth() {
             client,
         }),
         secret: process.env.BETTER_AUTH_SECRET,
-        baseURL: process.env.NEXT_PUBLIC_BETTER_AUTH_URL ?? "http://localhost:3000",
+        // Step 1: site address. Vercel-e BETTER_AUTH_URL live domain,
+        // local-e localhost. Dui naam-i support kori jate env naam
+        // mismatch-e login 403 na khay.
+        baseURL:
+            process.env.BETTER_AUTH_URL ??
+            process.env.NEXT_PUBLIC_BETTER_AUTH_URL ??
+            (process.env.NODE_ENV === "production"
+                ? "https://banquora-phi.vercel.app"
+                : "http://localhost:3000"),
+        // Step 2: kon domain theke login request ashle biswas korbo.
+        // Live domain ekhane na thakle Better Auth 403 dey.
+        trustedOrigins: [
+            "http://localhost:3000",
+            "https://banquora-phi.vercel.app",
+        ],
 
         emailAndPassword: {
             enabled: true,

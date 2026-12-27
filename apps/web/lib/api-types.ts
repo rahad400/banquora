@@ -1,8 +1,7 @@
 // BANQUORA API types
 // ------------------
 // Server (banquora_server) theke je data ashbe, tar shape ekhane lekha.
-// Page/component-e data use korar somoy ei type gula use koro,
-// tahole vul field naam likhle TypeScript agei dhore dibe.
+// Field naam gula server-er asol field naam — vul likhle TypeScript dhore dibe.
 
 export type UserRole = "customer" | "manager" | "admin"
 
@@ -19,78 +18,143 @@ export type BookingStatus =
   | "Cancelled"
 
 // Payment shudhu booking Completed howar pore.
-// Age theke taka neya jabe na (pay-after-completion rule).
-export type PaymentStatus = "Unpaid" | "Paid"
+// Completed kintu pay hoy nai = "Awaiting Payment".
+export type PaymentStatus =
+  | "Pending"
+  | "Awaiting Payment"
+  | "Paid"
+  | "Failed"
+  | "Refunded"
 
 export interface PackageMenuItem {
   name: string
-  category: string
-  shortDescription: string
+  description?: string
+  category?: string
+  imageUrl?: string
+  // Form-er purono field naam (services-api server field-e map kore)
+  shortDescription?: string
   photo?: string
 }
 
-export interface CateringPackage {
+export interface CateringService {
   _id: string
-  name: string
+  serviceName: string
   category: string
   description: string
   // USD per person. BANQUORA tier: 12 / 20 / 32 / 45
   pricePerPerson: number
   minGuests: number
   maxGuests?: number
-  image: string
-  status?: "Available" | "Paused"
-  additionalInfo?: string
+  imageUrl?: string
+  isAvailable: boolean
   menuItems?: PackageMenuItem[]
+  // UI alias field (services-api map kore dey, dashboard component-er jonno)
+  name: string
+  image: string
+  status: "Available" | "Paused"
   menuHighlights: string[]
   includes: string[]
-  // Je manager package-ta baniyeche tar user id
-  managerId: string
+  // Je manager package-ta baniyeche
+  managerId?: string
+  managerEmail?: string
   createdAt: string
+  updatedAt?: string
 }
 
 export interface Booking {
   _id: string
-  // Dekhanor jonno booking number, jemon BK-1001
+  // Dekhanor jonno booking number, jemon BK-1735000000000
   bookingId: string
-  packageId: string
-  packageName: string
-  eventType?: string
+  serviceId: string
+  serviceName: string
+  category?: string
   customerId: string
-  customerName: string
   customerEmail: string
-  managerId: string
+  managerId?: string
+  managerEmail?: string
   eventDate: string
-  venue?: string
-  guests: number
+  eventLocation?: string
+  phone?: string
+  notes?: string
+  totalGuests: number
   pricePerPerson: number
-  // totalPrice = pricePerPerson x guests (server hisab kore dibe)
-  totalPrice: number
-  status: BookingStatus
+  // totalAmount = pricePerPerson x totalGuests (server hisab kore)
+  totalAmount: number
+  bookingStatus: BookingStatus
   paymentStatus: PaymentStatus
+  // UI alias field (bookings-api map kore dey, dashboard component-er jonno)
+  status: BookingStatus
+  guests: number
+  totalPrice: number
+  packageName: string
+  customerName: string
+  venue?: string
+  eventType?: string
+  transactionId?: string
   createdAt: string
+  updatedAt?: string
 }
 
 export interface Payment {
   _id: string
-  bookingId: string
-  customerId: string
-  amount: number
-  status: PaymentStatus
-  // Card payment-er transaction id (gateway-er naam UI-te dekhabo na)
   transactionId: string
-  paidAt: string | null
+  bookingId: string
+  bookingCode?: string
+  serviceId?: string
+  serviceName?: string
+  customerId: string
+  customerEmail?: string
+  managerId?: string
+  amount: number
+  currency: string
+  status: "Pending" | "Paid" | "Failed" | "Refunded"
+  createdAt: string
+  paidAt?: string
+}
+
+export interface Category {
+  _id: string
+  name: string
+  slug: string
+  description?: string
+  imageUrl?: string
+  createdAt: string
+}
+
+export interface Review {
+  _id: string
+  bookingId: string
+  serviceId: string
+  serviceName?: string
+  customerId: string
+  customerName?: string
+  customerEmail?: string
+  rating: number
+  comment: string
+  createdAt: string
 }
 
 export interface UserProfile {
   _id: string
-  name: string
+  fullName: string
   email: string
-  image: string | null
   role: UserRole
+  phone?: string
+  address?: string
+  imageUrl?: string
+  businessName?: string
+  businessDescription?: string
+  isActive?: boolean
+  createdAt: string
 }
 
-// Server sob response ei shape-e pathabe:
+// Login/register-e server token + user pathay
+export interface AuthResult {
+  token: string
+  user: UserProfile
+}
+
+// Server sob response ei shape-e pathay:
 // { success: true, data: ... } ba { success: false, message: "..." }
 export interface ApiResponse<T> {
   success: boolean
@@ -99,7 +163,7 @@ export interface ApiResponse<T> {
 }
 
 // Package search/filter korar somoy je option gula pathano jabe
-export interface PackageQuery {
+export interface ServiceQuery {
   search?: string
   category?: string
   minPrice?: number

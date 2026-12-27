@@ -1,44 +1,81 @@
 // Booking API — booking-er sob server call ekhane.
-// Kon page-e use hobe:
-// - createBooking       -> package details page-er "Book" form (customer)
-// - getMyBookings       -> customer dashboard "My Bookings"
-// - getManagerBookings  -> manager dashboard "Booking Requests"
-// - updateBookingStatus -> manager accept / preparation / complete button
-// - cancelBooking       -> customer "Cancel" button (shudhu Pending hole)
+// Server endpoint: /api/bookings
+// GET /api/bookings role onujayi data dey:
+// customer nijer, manager nijer service-er, admin sob.
 
 import { apiFetch } from "../api"
 import type { Booking, BookingStatus } from "../api-types"
 
 export interface CreateBookingData {
-  packageId: string
+  serviceId: string
   eventDate: string
-  guests: number
+  totalGuests: number
+  eventLocation?: string
+  phone?: string
+  notes?: string
 }
 
-export function createBooking(data: CreateBookingData) {
-  // Notun booking sob somoy "Pending" status-e shuru hobe (server bosabe).
-  return apiFetch<Booking>("/api/bookings", { method: "POST", body: data })
+// Server field theke dashboard UI-r alias field banano hoy,
+// jate component gula shohoj naam-e data porte pare.
+function mapBooking(booking: Booking): Booking {
+  return {
+    ...booking,
+    status: booking.bookingStatus,
+    guests: booking.totalGuests,
+    totalPrice: booking.totalAmount,
+    packageName: booking.serviceName,
+    customerName: booking.customerEmail,
+    venue: booking.eventLocation,
+    eventType: booking.category,
+  }
 }
 
+export async function createBooking(data: CreateBookingData) {
+  // Notun booking "Pending" status-e shuru hobe.
+  // Total server hisab korbe: pricePerPerson x totalGuests.
+  const booking = await apiFetch<Booking>("/api/bookings", {
+    method: "POST",
+    body: data,
+  })
+  return mapBooking(booking)
+}
+
+// Login kora user-er role onujayi booking list
+export async function getBookings(status?: BookingStatus) {
+  const queryString = status ? `?status=${encodeURIComponent(status)}` : ""
+  const bookings = await apiFetch<Booking[]>(`/api/bookings${queryString}`)
+  return bookings.map(mapBooking)
+}
+
+// Customer dashboard-er jonno (server role diyei nijer booking dey)
 export function getMyBookings() {
-  return apiFetch<Booking[]>("/api/bookings/my")
+  return getBookings()
 }
 
+// Manager dashboard-er jonno (server role diyei nijer service-er booking dey)
 export function getManagerBookings() {
-  return apiFetch<Booking[]>("/api/bookings/manager")
+  return getBookings()
 }
 
-export function updateBookingStatus(id: string, status: BookingStatus) {
+export async function getBookingById(id: string) {
+  const booking = await apiFetch<Booking>(`/api/bookings/${id}`)
+  return mapBooking(booking)
+}
+
+export async function updateBookingStatus(id: string, status: BookingStatus) {
   // Manager status bodlabe: Pending -> Confirmed -> Preparation
   // -> In Progress -> Completed. Ulta-palta order server atkabe.
-  return apiFetch<Booking>(`/api/bookings/${id}/status`, {
+  const booking = await apiFetch<Booking>(`/api/bookings/${id}/status`, {
     method: "PATCH",
     body: { status },
   })
+  return mapBooking(booking)
 }
 
-export function cancelBooking(id: string) {
-  return apiFetch<Booking>(`/api/bookings/${id}/cancel`, {
+export async function cancelBooking(id: string) {
+  // Shudhu Pending obosthay cancel hobe (server check korbe)
+  const booking = await apiFetch<Booking>(`/api/bookings/${id}/cancel`, {
     method: "PATCH",
   })
+  return mapBooking(booking)
 }

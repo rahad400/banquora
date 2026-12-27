@@ -7,7 +7,8 @@ import { ArrowLeft, ImagePlus, Plus, Trash2, Upload } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { useToast } from "@/components/shared/toast"
 import type { PackageMenuItem } from "@/lib/api-types"
-import { createPackage } from "@/lib/services/packages-api"
+import { createService } from "@/lib/services/services-api"
+import { getToken } from "@/lib/api" 
 
 const CATEGORIES = [
   "Wedding",
@@ -100,7 +101,7 @@ async function uploadImageFile(file: File): Promise<string> {
   return data.url
 }
 
-export function CreatePackageForm() {
+export function CreateServiceForm() {
   const router = useRouter()
   const toast = useToast()
 
@@ -303,9 +304,18 @@ export function CreatePackageForm() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (isSubmitting) return
-
+console.log('event from data', event)
     if (!validateForm()) {
       toast.error("Please fill in all required fields before creating.")
+      return
+    }
+
+    // Server JWT token na thakle photo upload kore labh nai.
+    // Logout kore email/password diye abar login korle token save hobe.
+    if (!getToken()) {
+      toast.error(
+        "Server token missing. Please log out and log in again with email and password."
+      )
       return
     }
 
@@ -330,21 +340,18 @@ export function CreatePackageForm() {
 
       const trimmedAdditional = additionalInfo.trim()
 
-      await createPackage({
-        name: name.trim(),
+      await createService({
+        serviceName: name.trim(),
         category,
         description: description.trim(),
         pricePerPerson: Number(pricePerPerson),
         minGuests: Number(minGuests),
-        image: coverUrl,
-        additionalInfo: trimmedAdditional || undefined,
+        imageUrl: coverUrl,
         menuItems: preparedMenuItems,
-        menuHighlights: preparedMenuItems.map((item) => item.name),
-        includes: trimmedAdditional ? [trimmedAdditional] : [],
       })
 
       toast.success("Catering package created successfully.")
-      router.push("/dashboard/manager/packages")
+      router.push("/dashboard/manager/services")
     } catch (error) {
       const message =
         error instanceof Error
@@ -361,7 +368,7 @@ export function CreatePackageForm() {
       {/* Header */}
       <div className="space-y-3">
         <Link
-          href="/dashboard/manager/packages"
+          href="/dashboard/manager/services"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-[#541C2C] transition-colors hover:text-[#7D2940] dark:text-[#D4B05E] dark:hover:text-[#E5C77B]"
         >
           <ArrowLeft aria-hidden="true" className="size-3.5" />
@@ -877,7 +884,7 @@ export function CreatePackageForm() {
         {/* Bottom Action Bar */}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
           <Link
-            href="/dashboard/manager/packages"
+            href="/dashboard/manager/services"
             className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:bg-muted sm:w-auto"
           >
             Cancel

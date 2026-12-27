@@ -10,8 +10,8 @@ import {
 } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { useToast } from "@/components/shared/toast"
-import type { CateringPackage } from "@/lib/api-types"
-import { deletePackage, getPackages } from "@/lib/services/packages-api"
+import type { CateringService } from "@/lib/api-types"
+import { deleteService, getServices } from "@/lib/services/services-api"
 
 const CATEGORIES = [
   "All Categories",
@@ -22,17 +22,17 @@ const CATEGORIES = [
   "Outdoor",
 ] as const
 
-function getMenuCount(pkg: CateringPackage): number {
+function getMenuCount(pkg: CateringService): number {
   if (pkg.menuItems && pkg.menuItems.length > 0) {
     return pkg.menuItems.length
   }
   return pkg.menuHighlights.length
 }
 
-export function ManagerPackagesView() {
+export function ManagerServicesView() {
   const toast = useToast()
 
-  const [packages, setPackages] = React.useState<CateringPackage[]>([])
+  const [packages, setPackages] = React.useState<CateringService[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
   const [loadError, setLoadError] = React.useState<string | null>(null)
 
@@ -46,7 +46,7 @@ export function ManagerPackagesView() {
     setIsLoading(true)
     setLoadError(null)
     try {
-      const data = await getPackages()
+      const data = await getServices()
       setPackages(data)
     } catch (error) {
       const message =
@@ -89,7 +89,7 @@ export function ManagerPackagesView() {
     }
   }, [openMenuId])
 
-  async function handleDelete(pkg: CateringPackage) {
+  async function handleDelete(pkg: CateringService) {
     setOpenMenuId(null)
     const confirmed = window.confirm(
       `Delete "${pkg.name}"? This cannot be undone.`
@@ -101,7 +101,7 @@ export function ManagerPackagesView() {
     setPackages((prev) => prev.filter((item) => item._id !== pkg._id))
 
     try {
-      await deletePackage(pkg._id)
+      await deleteService(pkg._id)
       toast.success(`"${pkg.name}" deleted.`)
     } catch (error) {
       setPackages(previous)
@@ -150,7 +150,7 @@ export function ManagerPackagesView() {
         </div>
 
         <Link
-          href="/dashboard/manager/packages/create"
+          href="/dashboard/manager/services/create"
           className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#541C2C] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#6A2438] sm:w-auto dark:bg-[#7D2940] dark:hover:bg-[#93324D]"
         >
           <Plus aria-hidden="true" className="size-4" />
@@ -244,7 +244,7 @@ export function ManagerPackagesView() {
             ) : (
               <>
                 <Link
-                  href="/dashboard/manager/packages/create"
+                  href="/dashboard/manager/services/create"
                   className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#541C2C] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#6A2438] dark:bg-[#7D2940] dark:hover:bg-[#93324D]"
                 >
                   <Plus aria-hidden="true" className="size-4" />
@@ -344,7 +344,7 @@ export function ManagerPackagesView() {
                   {/* Card Actions: View + "..." dropdown (closed by default) */}
                   <div className="mt-auto flex items-center gap-2 pt-4">
                     <Link
-                      href={`/dashboard/manager/packages/${pkg._id}`}
+                      href={`/dashboard/manager/services/${pkg._id}`}
                       className="inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground transition-colors hover:border-[#C9A24B] hover:text-[#541C2C] dark:hover:text-[#D4B05E]"
                     >
                       View
@@ -367,7 +367,7 @@ export function ManagerPackagesView() {
                       {isMenuOpen && (
                         <div className="absolute right-0 bottom-11 z-20 w-36 rounded-xl border border-border bg-popover p-1.5 shadow-lg">
                           <Link
-                            href={`/dashboard/manager/packages/${pkg._id}`}
+                            href={`/dashboard/manager/services/${pkg._id}`}
                             onClick={() => setOpenMenuId(null)}
                             className="flex w-full items-center rounded-lg px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
                           >

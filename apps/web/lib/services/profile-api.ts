@@ -1,23 +1,26 @@
 // Profile API — nijer profile-er server call ekhane.
-// Kon page-e use hobe:
-// - getProfile    -> customer/manager/admin profile page (data load)
-// - updateProfile -> profile form-er "Save" button
+// Server endpoint: /api/dashboard/profile
 
 import { apiFetch } from "../api"
 import type { UserProfile } from "../api-types"
 
 export interface UpdateProfileData {
-  name: string
+  fullName?: string
+  phone?: string
+  address?: string
   // Photo upload kore paoa image URL (ImgBB theke ashe)
-  image?: string
+  imageUrl?: string
+  // Manager-er business info
+  businessName?: string
+  businessDescription?: string
 }
 
 export function getProfile() {
-  return apiFetch<UserProfile>("/api/users/profile")
+  return apiFetch<UserProfile>("/api/dashboard/profile")
 }
 
 export function updateProfile(data: UpdateProfileData) {
-  return apiFetch<UserProfile>("/api/users/profile", {
+  return apiFetch<UserProfile>("/api/dashboard/profile", {
     method: "PATCH",
     body: data,
   })

@@ -9,6 +9,7 @@ import { BrandLogo } from "@/components/shared/BrandLogo"
 import { ThemeToggle } from "@/components/shared/ThemeToggle"
 import { useToast } from "@/components/shared/toast"
 import { authClient } from "@/lib/auth-client"
+import { connectServerAccount } from "@/lib/services/auth-api"
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -54,6 +55,20 @@ export function LoginForm() {
         setErrorMessage(message)
         toast.error(message)
         return
+      }
+
+      // Server JWT token neya (dashboard API-r jonno)
+      try {
+        await connectServerAccount(email.trim(), password)
+      } catch (serverError) {
+        // Asol karon dekhabe — server bondho, route nai,
+        // ba server password mile nai, jeta hobe setai.
+        const serverMessage =
+          serverError instanceof Error
+            ? serverError.message
+            : "Server connection failed."
+        toast.error("Signed in, but " + serverMessage)
+        setErrorMessage(serverMessage)
       }
 
       toast.success("Welcome back!")
