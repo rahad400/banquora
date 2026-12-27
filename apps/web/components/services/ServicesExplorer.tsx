@@ -164,16 +164,16 @@ export function ServicesExplorer() {
   return (
     <section className="w-full bg-[#F7F0E4] dark:bg-background">
       <div className="border-b border-[#E7DCC8] dark:border-border">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="w-full px-4 py-10 sm:px-6 sm:py-14 lg:px-10 xl:px-14">
           <p className="text-xs font-bold tracking-[0.2em] text-[#9A7B4F] uppercase">All Menus &amp; Packages</p>
           <h1 className="mt-2 font-serif text-4xl font-bold tracking-tight text-[#2B2118] dark:text-foreground sm:text-5xl">Curated Catering Packages</h1>
           <p className="mt-2 text-sm text-muted-foreground">Showing {visibleServices.length} of {services.length} packages</p>
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl items-start gap-6 px-4 py-8 sm:px-6 lg:min-h-[calc(100vh-6rem)] lg:grid-cols-[280px_1fr] lg:px-8 lg:py-12">
+      <div className="grid w-full items-start gap-6 px-4 py-8 sm:px-6 lg:min-h-[calc(100vh-6rem)] lg:grid-cols-[300px_minmax(0,1fr)] lg:px-10 lg:py-12 xl:px-14">
         <div className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">{filterCard}</div>
-        <div>
+        <div className="min-w-0">
           <button type="button" onClick={() => setFiltersOpen((open) => !open)} className="mb-4 inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-white px-4 text-sm font-semibold text-foreground dark:bg-card lg:hidden">
             <SlidersHorizontal className="size-4" /> Filters
           </button>
