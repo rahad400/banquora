@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Check, ChevronLeft, ChevronRight, RotateCcw, Search, SearchX, SlidersHorizontal, Users } from "lucide-react"
 import type { CateringService } from "@/lib/api-types"
 import { getServices } from "@/lib/services/services-api"
@@ -18,13 +19,32 @@ type SortOption = "newest" | "price-low" | "price-high" | "guests-low"
 
 // Public catering services: real server data, reference layout, easy filter logic.
 export function ServicesExplorer() {
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+
+  // Step 0: URL query theke filter pori, tai details theke back asle reset hoy na.
   const [services, setServices] = React.useState<CateringService[]>([])
-  const [search, setSearch] = React.useState("")
-  const [selectedCategories, setSelectedCategories] = React.useState<string[]>([])
-  const [minPrice, setMinPrice] = React.useState(10)
-  const [maxPrice, setMaxPrice] = React.useState(50)
-  const [sort, setSort] = React.useState<SortOption>("newest")
-  const [page, setPage] = React.useState(1)
+  const [search, setSearch] = React.useState(() => searchParams.get("search") ?? "")
+  const [selectedCategories, setSelectedCategories] = React.useState<string[]>(() =>
+    (searchParams.get("category") ?? "").split(",").filter((item) => CATEGORIES.includes(item)),
+  )
+  const [minPrice, setMinPrice] = React.useState(() => {
+    const value = Number(searchParams.get("minPrice"))
+    return value >= 10 && value <= 50 ? value : 10
+  })
+  const [maxPrice, setMaxPrice] = React.useState(() => {
+    const value = Number(searchParams.get("maxPrice"))
+    return value >= 10 && value <= 50 ? value : 50
+  })
+  const [sort, setSort] = React.useState<SortOption>(() => {
+    const value = searchParams.get("sort")
+    return value === "price-low" || value === "price-high" || value === "guests-low" ? value : "newest"
+  })
+  const [page, setPage] = React.useState(() => {
+    const value = Number(searchParams.get("page"))
+    return value > 1 ? Math.floor(value) : 1
+  })
   const [filtersOpen, setFiltersOpen] = React.useState(false)
   const [isLoading, setIsLoading] = React.useState(true)
   const [error, setError] = React.useState("")
@@ -50,6 +70,23 @@ export function ServicesExplorer() {
     loadServices()
     return () => { isCurrent = false }
   }, [])
+
+  // Filter change hole URL replace kori (scroll hobe na, history-te notun entry-o na).
+  // Shudhu Reset Filters click korlei query clear hobe.
+  React.useEffect(() => {
+    const params = new URLSearchParams()
+    if (search.trim()) params.set("search", search.trim())
+    if (selectedCategories.length > 0) params.set("category", selectedCategories.join(","))
+    if (minPrice !== 10) params.set("minPrice", String(minPrice))
+    if (maxPrice !== 50) params.set("maxPrice", String(maxPrice))
+    if (sort !== "newest") params.set("sort", sort)
+    if (page > 1) params.set("page", String(page))
+
+    const nextQuery = params.toString()
+    if (nextQuery !== searchParams.toString()) {
+      router.replace(nextQuery ? `${pathname}?${nextQuery}` : pathname, { scroll: false })
+    }
+  }, [search, selectedCategories, minPrice, maxPrice, sort, page, pathname, router, searchParams])
 
   // Step 2: search, multi-category, price range client-e filter kori.
   const visibleServices = React.useMemo(() => {
