@@ -1,0 +1,569 @@
+"use client"
+
+import * as React from "react"
+import Link from "next/link"
+import { CalendarCheck, Plus, Search, Star, X } from "lucide-react"
+import { cn } from "@workspace/ui/lib/utils"
+import { useToast } from "@/components/shared/toast"
+import type { Booking, BookingStatus } from "@/lib/api-types"
+import { useQueryFilters } from "@/lib/use-query-filters"
+import { cancelBooking, getMyBookings } from "@/lib/services/bookings-api"
+import { createPaymentCheckout } from "@/lib/services/payments-api"
+import { createReview } from "@/lib/services/reviews-api"
+
+// Customer My Bookings — Figma layout.
+// Rahad approved changes: package name full wrap (no truncate),
+// compact action buttons, pagination 6 per page.
+// Search / tab / sort / page URL query params-e thake.
+
+const PAGE_SIZE = 6
+
+const TABS: { value: string; label: string; status: BookingStatus | null }[] = [
+  { value: "all", label: "All", status: null },
+  { value: "pending", label: "Pending", status: "Pending" },
+  { value: "confirmed", label: "Confirmed", status: "Confirmed" },
+  { value: "preparation", label: "Preparation", status: "Preparation" },
+  { value: "in-progress", label: "In Progress", status: "In Progress" },
+  { value: "completed", label: "Completed", status: "Completed" },
+  { value: "rejected", label: "Rejected", status: "Rejected" },
+  { value: "cancelled", label: "Cancelled", status: "Cancelled" },
+]
+
+const STATUS_BADGE_STYLES: Record<BookingStatus, string> = {
+  Pending:
+    "bg-amber-100/80 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300",
+  Confirmed:
+    "bg-[#C9A24B]/15 text-[#7A5D1A] dark:bg-[#C9A24B]/20 dark:text-[#E5C77B]",
+  Preparation:
+    "bg-blue-100/80 text-blue-900 dark:bg-blue-950/60 dark:text-blue-300",
+  "In Progress":
+    "bg-purple-100/80 text-purple-900 dark:bg-purple-950/60 dark:text-purple-300",
+  Completed: "bg-[#541C2C] text-[#FAF5ED] dark:bg-[#C9A24B] dark:text-[#35121E]",
+  Rejected: "bg-red-100/80 text-red-800 dark:bg-red-950/60 dark:text-red-300",
+  Cancelled: "bg-muted text-muted-foreground",
+}
+
+function formatUsd(amount: number): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  }).format(amount)
+}
+
+function formatEventDate(value: string): string {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(date)
+}
+
+export function CustomerBookingsView() {
+  const toast = useToast()
+  const [bookings, setBookings] = React.useState<Booking[]>([])
+  const [isLoading, setIsLoading] = React.useState(true)
+  const [loadError, setLoadError] = React.useState<string | null>(null)
+  const [busyId, setBusyId] = React.useState<string | null>(null)
+  const [reviewBooking, setReviewBooking] = React.useState<Booking | null>(null)
+  const [reviewRating, setReviewRating] = React.useState(5)
+  const [reviewComment, setReviewComment] = React.useState("")
+
+  const { values: filters, setValue: setFilter, resetFilters } =
+    useQueryFilters({ search: "", status: "all", sort: "latest", page: "1" })
+
+  const activeTab = TABS.some((tab) => tab.value === filters.status)
+    ? filters.status
+    : "all"
+  const sort = filters.sort === "earliest" ? "earliest" : "latest"
+
+  React.useEffect(() => {
+    let cancelled = false
+    getMyBookings()
+      .then((data) => {
+        if (!cancelled) setBookings(data)
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setLoadError(
+            error instanceof Error ? error.message : "Could not load bookings."
+          )
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  function countFor(status: BookingStatus | null): number {
+    if (!status) return bookings.length
+    return bookings.filter((booking) => booking.status === status).length
+  }
+
+  const filteredBookings = React.useMemo(() => {
+    const tab = TABS.find((item) => item.value === activeTab)
+    const query = filters.search.trim().toLowerCase()
+    const list = bookings.filter((booking) => {
+      if (tab?.status && booking.status !== tab.status) return false
+      if (!query) return true
+      return (
+        booking.packageName.toLowerCase().includes(query) ||
+        booking.bookingId.toLowerCase().includes(query) ||
+        (booking.venue ?? "").toLowerCase().includes(query)
+      )
+    })
+    return list.sort((a, b) => {
+      const diff =
+        new Date(a.eventDate).getTime() - new Date(b.eventDate).getTime()
+      return sort === "latest" ? -diff : diff
+    })
+  }, [bookings, activeTab, filters.search, sort])
+
+  const totalPages = Math.max(1, Math.ceil(filteredBookings.length / PAGE_SIZE))
+  const currentPage = Math.min(
+    totalPages,
+    Math.max(1, Number.parseInt(filters.page, 10) || 1)
+  )
+  const pageBookings = filteredBookings.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
+  )
+  const rangeStart =
+    filteredBookings.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1
+  const rangeEnd = Math.min(currentPage * PAGE_SIZE, filteredBookings.length)
+
+  // Cancel shudhu Pending obosthay.
+  async function handleCancel(booking: Booking) {
+    if (!window.confirm(`Cancel booking ${booking.bookingId}?`)) return
+    const previous = bookings
+    setBusyId(booking._id)
+    setBookings((prev) =>
+      prev.map((item) =>
+        item._id === booking._id ? { ...item, status: "Cancelled" } : item
+      )
+    )
+    try {
+      await cancelBooking(booking._id)
+      toast.success(`Booking ${booking.bookingId} cancelled.`)
+    } catch (error) {
+      setBookings(previous)
+      toast.error(
+        error instanceof Error ? error.message : "Could not cancel booking."
+      )
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  // Pay Now shudhu Completed + unpaid hole. Secure Checkout-e pathay.
+  async function handlePayNow(booking: Booking) {
+    setBusyId(booking._id)
+    try {
+      const result = await createPaymentCheckout(booking._id)
+      window.location.href = result.checkoutUrl
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not start checkout."
+      )
+      setBusyId(null)
+    }
+  }
+
+  // Review shudhu Completed + Paid hole.
+  async function handleReviewSubmit() {
+    if (!reviewBooking) return
+    if (!reviewComment.trim()) {
+      toast.error("Please write a short review comment.")
+      return
+    }
+    setBusyId(reviewBooking._id)
+    try {
+      await createReview({
+        bookingId: reviewBooking._id,
+        rating: reviewRating,
+        comment: reviewComment.trim(),
+      })
+      toast.success("Thank you! Your review was submitted.")
+      setReviewBooking(null)
+      setReviewComment("")
+      setReviewRating(5)
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not submit review."
+      )
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const compactButton =
+    "inline-flex h-7 items-center justify-center rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition-colors disabled:opacity-50"
+
+  return (
+    <div className="mx-auto w-full max-w-6xl space-y-5 pb-8">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold tracking-widest text-[#C9A24B] uppercase">
+            Event Reservations
+          </p>
+          <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            My Bookings{" "}
+            <span className="text-base font-normal text-muted-foreground">
+              ({bookings.length} bookings)
+            </span>
+          </h1>
+        </div>
+        <Link
+          href="/dashboard/customer/explore"
+          className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-xl bg-[#541C2C] px-4 py-2.5 text-sm font-semibold text-[#FAF5ED] transition-colors hover:bg-[#35121E]"
+        >
+          <Plus aria-hidden="true" className="size-4" />
+          New Booking
+        </Link>
+      </div>
+
+      {/* Status tabs with real counts */}
+      <div className="flex flex-wrap gap-2">
+        {TABS.map((tab) => (
+          <button
+            key={tab.value}
+            type="button"
+            onClick={() => {
+              setFilter("status", tab.value)
+              setFilter("page", "1")
+            }}
+            className={cn(
+              "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
+              activeTab === tab.value
+                ? "border-[#541C2C] bg-[#541C2C] text-[#FAF5ED]"
+                : "border-border bg-card text-muted-foreground hover:text-foreground"
+            )}
+          >
+            {tab.label} ({countFor(tab.status)})
+          </button>
+        ))}
+      </div>
+
+      {/* Search + sort */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 sm:flex-row">
+        <label className="relative flex-1">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <input
+            value={filters.search}
+            onChange={(event) => {
+              setFilter("search", event.target.value)
+              setFilter("page", "1")
+            }}
+            placeholder="Search by package name, venue, or booking ID..."
+            className="h-10 w-full rounded-xl border border-border bg-background pr-3 pl-9 text-sm outline-none focus:border-[#C9A24B]"
+          />
+        </label>
+        <select
+          value={sort}
+          onChange={(event) => {
+            setFilter("sort", event.target.value)
+            setFilter("page", "1")
+          }}
+          aria-label="Sort bookings"
+          className="h-10 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-[#C9A24B]"
+        >
+          <option value="latest">Event Date: Latest First</option>
+          <option value="earliest">Event Date: Earliest First</option>
+        </select>
+      </div>
+
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[860px] text-left text-sm">
+            <thead className="border-b border-border bg-muted/50 text-xs tracking-wide text-muted-foreground uppercase">
+              <tr>
+                <th className="px-4 py-3 font-semibold">Package</th>
+                <th className="px-4 py-3 font-semibold">Event Date &amp; Location</th>
+                <th className="px-4 py-3 font-semibold">Guests</th>
+                <th className="px-4 py-3 font-semibold">Total</th>
+                <th className="px-4 py-3 font-semibold">Status</th>
+                <th className="px-4 py-3 font-semibold">Payment</th>
+                <th className="px-4 py-3 font-semibold">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {isLoading ? (
+                <tr>
+                  <td colSpan={7} className="px-4 py-14 text-center text-muted-foreground">
+                    Loading your bookings...
+                  </td>
+                </tr>
+              ) : loadError ? (
+                <tr>
+                  <td colSpan={7} className="px-4 py-14 text-center">
+                    <p className="font-medium text-red-700 dark:text-red-300">{loadError}</p>
+                    <button
+                      type="button"
+                      onClick={() => window.location.reload()}
+                      className="mt-3 rounded-lg bg-[#541C2C] px-4 py-2 text-xs font-semibold text-[#FAF5ED]"
+                    >
+                      Try Again
+                    </button>
+                  </td>
+                </tr>
+              ) : pageBookings.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="px-4 py-14 text-center">
+                    <CalendarCheck aria-hidden="true" className="mx-auto size-8 text-[#C9A24B]" />
+                    <p className="mt-3 font-serif text-lg font-semibold">No bookings found</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {bookings.length === 0
+                        ? "When you book a catering package, it will appear here."
+                        : "No booking matches this tab or search."}
+                    </p>
+                    {bookings.length === 0 ? (
+                      <Link
+                        href="/dashboard/customer/explore"
+                        className="mt-4 inline-flex rounded-lg bg-[#541C2C] px-4 py-2 text-xs font-semibold text-[#FAF5ED]"
+                      >
+                        Explore Packages
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={resetFilters}
+                        className="mt-4 rounded-lg bg-[#541C2C] px-4 py-2 text-xs font-semibold text-[#FAF5ED]"
+                      >
+                        Clear Filters
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ) : (
+                pageBookings.map((booking) => (
+                  <tr key={booking._id} className="border-b border-border/60 align-top last:border-0">
+                    <td className="max-w-[260px] px-4 py-4">
+                      {/* Full name wrap — truncate na */}
+                      <p className="font-serif leading-snug font-semibold break-words">
+                        {booking.packageName}
+                      </p>
+                      <p className="mt-1 text-xs break-words text-muted-foreground">
+                        {booking.bookingId}
+                        {booking.category ? ` · ${booking.category}` : ""}
+                      </p>
+                    </td>
+                    <td className="max-w-[200px] px-4 py-4">
+                      <p className="font-medium whitespace-nowrap">
+                        {formatEventDate(booking.eventDate)}
+                      </p>
+                      <p className="mt-1 text-xs break-words text-muted-foreground">
+                        {booking.venue || "Venue to confirm"}
+                      </p>
+                    </td>
+                    <td className="px-4 py-4">{booking.guests}</td>
+                    <td className="px-4 py-4">
+                      <p className="font-semibold whitespace-nowrap">
+                        {formatUsd(booking.totalPrice)}
+                      </p>
+                      <p className="mt-1 text-xs whitespace-nowrap text-muted-foreground">
+                        {formatUsd(booking.pricePerPerson)}/person
+                      </p>
+                    </td>
+                    <td className="px-4 py-4">
+                      <span
+                        className={cn(
+                          "inline-flex rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap",
+                          STATUS_BADGE_STYLES[booking.status]
+                        )}
+                      >
+                        {booking.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-4">
+                      <span
+                        className={cn(
+                          "text-xs font-semibold whitespace-nowrap",
+                          booking.paymentStatus === "Paid"
+                            ? "text-emerald-700 dark:text-emerald-300"
+                            : "text-red-700 dark:text-red-300"
+                        )}
+                      >
+                        {booking.paymentStatus === "Paid" ? "Paid" : "Unpaid"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-4">
+                      <div className="flex flex-col items-start gap-1.5">
+                        <Link
+                          href={`/dashboard/customer/bookings/${booking._id}`}
+                          className={cn(
+                            compactButton,
+                            "border border-border bg-background hover:border-[#C9A24B]"
+                          )}
+                        >
+                          View Details
+                        </Link>
+                        {booking.status === "Pending" && (
+                          <button
+                            type="button"
+                            disabled={busyId === booking._id}
+                            onClick={() => void handleCancel(booking)}
+                            className={cn(
+                              compactButton,
+                              "border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+                            )}
+                          >
+                            Cancel
+                          </button>
+                        )}
+                        {booking.status === "Completed" &&
+                          booking.paymentStatus !== "Paid" && (
+                            <button
+                              type="button"
+                              disabled={busyId === booking._id}
+                              onClick={() => void handlePayNow(booking)}
+                              className={cn(
+                                compactButton,
+                                "bg-[#541C2C] text-[#FAF5ED] hover:bg-[#35121E]"
+                              )}
+                            >
+                              Pay Now
+                            </button>
+                          )}
+                        {booking.status === "Completed" &&
+                          booking.paymentStatus === "Paid" && (
+                            <button
+                              type="button"
+                              onClick={() => setReviewBooking(booking)}
+                              className={cn(
+                                compactButton,
+                                "bg-[#C9A24B] text-[#35121E] hover:bg-[#B8913F]"
+                              )}
+                            >
+                              Write a Review
+                            </button>
+                          )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Pagination — 6 per page */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted-foreground">
+          Showing {rangeStart}–{rangeEnd} of {filteredBookings.length} bookings
+        </p>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            disabled={currentPage <= 1}
+            onClick={() => setFilter("page", String(currentPage - 1))}
+            className="h-8 rounded-lg border border-border bg-card px-3 text-xs font-semibold disabled:opacity-40"
+          >
+            Previous
+          </button>
+          {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+            (pageNumber) => (
+              <button
+                key={pageNumber}
+                type="button"
+                onClick={() => setFilter("page", String(pageNumber))}
+                className={cn(
+                  "h-8 min-w-8 rounded-lg border px-2 text-xs font-semibold",
+                  pageNumber === currentPage
+                    ? "border-[#541C2C] bg-[#541C2C] text-[#FAF5ED]"
+                    : "border-border bg-card"
+                )}
+              >
+                {pageNumber}
+              </button>
+            )
+          )}
+          <button
+            type="button"
+            disabled={currentPage >= totalPages}
+            onClick={() => setFilter("page", String(currentPage + 1))}
+            className="h-8 rounded-lg border border-border bg-card px-3 text-xs font-semibold disabled:opacity-40"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+
+      {/* Review dialog */}
+      {reviewBooking && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="font-serif text-lg font-bold">Write a Review</h2>
+                <p className="mt-0.5 text-xs break-words text-muted-foreground">
+                  {reviewBooking.packageName} · {reviewBooking.bookingId}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close review"
+                onClick={() => setReviewBooking(null)}
+                className="rounded-lg p-1 text-muted-foreground hover:text-foreground"
+              >
+                <X aria-hidden="true" className="size-4" />
+              </button>
+            </div>
+            <div className="mt-4 flex gap-1">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  aria-label={`${star} star`}
+                  onClick={() => setReviewRating(star)}
+                >
+                  <Star
+                    aria-hidden="true"
+                    className={cn(
+                      "size-6",
+                      star <= reviewRating
+                        ? "fill-[#C9A24B] text-[#C9A24B]"
+                        : "text-muted-foreground"
+                    )}
+                  />
+                </button>
+              ))}
+            </div>
+            <textarea
+              value={reviewComment}
+              onChange={(event) => setReviewComment(event.target.value)}
+              rows={4}
+              placeholder="How was the food and service?"
+              className="mt-3 w-full rounded-xl border border-border bg-background p-3 text-sm outline-none focus:border-[#C9A24B]"
+            />
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setReviewBooking(null)}
+                className="h-9 rounded-lg border border-border px-4 text-xs font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={busyId === reviewBooking._id}
+                onClick={() => void handleReviewSubmit()}
+                className="h-9 rounded-lg bg-[#541C2C] px-4 text-xs font-semibold text-[#FAF5ED] disabled:opacity-50"
+              >
+                Submit Review
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
