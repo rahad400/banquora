@@ -32,6 +32,7 @@ function mapService(service: CateringService): CateringService {
   return {
     ...service,
     name: service.serviceName,
+    guestCount: service.minGuests,
     image: service.imageUrl ?? "",
     status: service.isAvailable ? "Available" : "Paused",
     menuHighlights: (service.menuItems ?? []).map((item) => item.name),

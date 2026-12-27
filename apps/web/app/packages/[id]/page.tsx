@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, Check, Users } from "lucide-react"
 import { getServiceById } from "@/lib/services/services-api"
+import type { CateringService } from "@/lib/api-types"
 import { BookNowActions } from "@/components/services/BookNowActions"
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export default async function ServiceDetailsPage({
 }) {
   const { id } = await params
 
-  let service
+  let service: CateringService
   try {
     service = await getServiceById(id)
   } catch (error) {
