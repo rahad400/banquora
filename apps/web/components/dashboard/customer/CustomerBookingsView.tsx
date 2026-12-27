@@ -4,6 +4,16 @@ import * as React from "react"
 import Link from "next/link"
 import { CalendarCheck, CreditCard, Eye, Mail, MapPin, MoreHorizontal, Pencil, Phone, Plus, Search, Star, X, XCircle } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@workspace/ui/components/alert-dialog"
 import { useToast } from "@/components/shared/toast"
 import type { Booking, BookingStatus } from "@/lib/api-types"
 import { useQueryFilters } from "@/lib/use-query-filters"
@@ -79,6 +89,8 @@ export function CustomerBookingsView() {
   const [editLat, setEditLat] = React.useState<number | null>(null)
   const [editLng, setEditLng] = React.useState<number | null>(null)
   const [isSearchingMap, setIsSearchingMap] = React.useState(false)
+  const [cancelBookingItem, setCancelBookingItem] =
+    React.useState<Booking | null>(null)
   const [openMenu, setOpenMenu] = React.useState<{
     bookingId: string
     top: number
@@ -153,7 +165,6 @@ export function CustomerBookingsView() {
 
   // Cancel shudhu Pending obosthay.
   async function handleCancel(booking: Booking) {
-    if (!window.confirm(`Cancel booking ${booking.bookingId}?`)) return
     const previous = bookings
     setBusyId(booking._id)
     setBookings((prev) =>
@@ -504,12 +515,17 @@ export function CustomerBookingsView() {
                 type="button"
                 aria-label="Close actions menu"
                 onClick={() => setOpenMenu(null)}
-                className="fixed inset-0 z-40 cursor-default"
+                className="fixed inset-0 z-40 cursor-default bg-black/50 sm:bg-transparent"
               />
               <div
                 role="menu"
-                style={{ top: openMenu.top, right: openMenu.right }}
-                className="fixed z-50 w-60 overflow-hidden rounded-xl border border-border bg-card shadow-xl"
+                style={
+                  {
+                    "--menu-top": `${openMenu.top}px`,
+                    "--menu-right": `${openMenu.right}px`,
+                  } as React.CSSProperties
+                }
+                className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-border bg-card shadow-xl sm:top-[var(--menu-top)] sm:right-[var(--menu-right)] sm:left-auto sm:w-60 sm:translate-x-0 sm:translate-y-0 sm:rounded-xl"
               >
                 <div className="border-b border-border bg-muted/50 px-3.5 py-3">
                   <p className="font-serif leading-snug font-semibold break-words">
@@ -543,7 +559,7 @@ export function CustomerBookingsView() {
                     disabled={busyId === booking._id}
                     onClick={() => {
                       setOpenMenu(null)
-                      void handleCancel(booking)
+                      setCancelBookingItem(booking)
                     }}
                     className={cn(itemClass, "text-red-700 dark:text-red-300")}
                   >
@@ -589,6 +605,44 @@ export function CustomerBookingsView() {
             </>
           )
         })()}
+
+
+      {/* Cancel Booking — AlertDialog confirm */}
+      <AlertDialog
+        open={cancelBookingItem !== null}
+        onOpenChange={(open) => {
+          if (!open) setCancelBookingItem(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancel this booking?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {cancelBookingItem
+                ? `${cancelBookingItem.packageName} (${cancelBookingItem.bookingId}) will be cancelled. This cannot be undone.`
+                : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep Booking</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={
+                cancelBookingItem !== null &&
+                busyId === cancelBookingItem._id
+              }
+              onClick={() => {
+                if (!cancelBookingItem) return
+                const booking = cancelBookingItem
+                setCancelBookingItem(null)
+                void handleCancel(booking)
+              }}
+              className="bg-red-700 text-white hover:bg-red-800"
+            >
+              Cancel Booking
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Pagination — 6 per page */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
