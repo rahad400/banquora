@@ -529,7 +529,7 @@ export function ManagerBookingsView() {
 
                       {/* Actions: max 2 visible controls (Accept/View Details + "...") */}
                       <td className="px-4 py-4 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center justify-end gap-1.5">
+                        <div className="inline-flex flex-nowrap items-center justify-end gap-1.5 whitespace-nowrap">
                           {isPending ? (
                             <button
                               type="button"
@@ -537,7 +537,7 @@ export function ManagerBookingsView() {
                               onClick={() =>
                                 void handleStatusChange(booking, "Confirmed")
                               }
-                              className="inline-flex h-8 items-center rounded-lg bg-[#541C2C] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#6A2438] disabled:opacity-50 dark:bg-[#7D2940] dark:hover:bg-[#93324D]"
+                              className="inline-flex h-7 shrink-0 items-center rounded-lg bg-[#541C2C] px-2.5 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#6A2438] disabled:opacity-50 dark:bg-[#7D2940] dark:hover:bg-[#93324D]"
                             >
                               Accept
                             </button>
@@ -545,7 +545,7 @@ export function ManagerBookingsView() {
                             <button
                               type="button"
                               onClick={() => setSelectedBooking(booking)}
-                              className="inline-flex h-8 items-center rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground transition-colors hover:border-[#C9A24B]"
+                              className="inline-flex h-7 shrink-0 items-center rounded-lg border border-border bg-background px-2.5 text-xs font-semibold whitespace-nowrap text-foreground transition-colors hover:border-[#C9A24B]"
                             >
                               View Details
                             </button>
@@ -560,7 +560,7 @@ export function ManagerBookingsView() {
                               onClick={() =>
                                 setOpenMenuId(isMenuOpen ? null : booking._id)
                               }
-                              className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:border-[#C9A24B] disabled:opacity-50"
+                              className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:border-[#C9A24B] disabled:opacity-50"
                             >
                               <MoreHorizontal
                                 aria-hidden="true"
