@@ -414,6 +414,7 @@ export function CreateServiceForm({ serviceId }: { serviceId?: string }) {
     if (menuItems.length !== saved.menuItems.length) return true
     return menuItems.some((item, index) => {
       const savedItem = saved.menuItems[index]
+      if (!savedItem) return true
       return (
         Boolean(item.photoFile) ||
         item.name.trim() !== savedItem.name ||
