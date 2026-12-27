@@ -84,7 +84,16 @@ export async function updateService(
 ) {
   const service = await apiFetch<CateringService>(`/api/services/${id}`, {
     method: "PATCH",
-    body: data,
+    body: {
+      ...data,
+      // Dish photo server-e imageUrl name-e save hobe.
+      menuItems: data.menuItems?.map((item) => ({
+        name: item.name,
+        description: item.description ?? item.shortDescription,
+        category: item.category,
+        imageUrl: item.imageUrl ?? item.photo,
+      })),
+    },
   })
   return mapService(service)
 }

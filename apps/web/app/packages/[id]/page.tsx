@@ -88,8 +88,18 @@ export default async function ServiceDetailsPage({
                   {menuItems.map((item) => (
                     <article
                       key={`${item.name}-${item.category ?? "menu"}`}
-                      className="rounded-2xl border border-border p-4"
+                      className="overflow-hidden rounded-2xl border border-border"
                     >
+                      {item.imageUrl || item.photo ? (
+                        // Manager-uploaded dish photo.
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.imageUrl ?? item.photo}
+                          alt={item.name}
+                          className="aspect-[16/10] w-full object-cover"
+                        />
+                      ) : null}
+                      <div className="p-4">
                       {item.category ? (
                         <p className="text-xs font-semibold tracking-wide text-[#C8A46A] uppercase">
                           {item.category}
@@ -103,6 +113,7 @@ export default async function ServiceDetailsPage({
                           {item.description}
                         </p>
                       ) : null}
+                      </div>
                     </article>
                   ))}
                 </div>

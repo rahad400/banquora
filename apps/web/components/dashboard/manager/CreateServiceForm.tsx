@@ -7,7 +7,11 @@ import { ArrowLeft, ImagePlus, Plus, Trash2, Upload } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { useToast } from "@/components/shared/toast"
 import type { PackageMenuItem } from "@/lib/api-types"
-import { createService } from "@/lib/services/services-api"
+import {
+  createService,
+  getServiceById,
+  updateService,
+} from "@/lib/services/services-api"
 import { getToken } from "@/lib/api" 
 
 const CATEGORIES = [
@@ -38,6 +42,8 @@ interface MenuItemDraft {
   shortDescription: string
   photoFile: File | null
   photoPreview: string | null
+  // Edit mode-e server-e age theke save kora dish photo URL.
+  existingPhotoUrl: string | null
 }
 
 interface FormErrors {
@@ -71,7 +77,13 @@ function createEmptyMenuItem(index: number): MenuItemDraft {
     shortDescription: "",
     photoFile: null,
     photoPreview: null,
+    existingPhotoUrl: null,
   }
+}
+
+function revokePreviewUrl(url: string | null) {
+  // Server URL revoke kora jabe na, shudhu browser blob preview.
+  if (url?.startsWith("blob:")) revokePreviewUrl(url)
 }
 
 function validateImageFile(file: File): string | null {
@@ -101,7 +113,8 @@ async function uploadImageFile(file: File): Promise<string> {
   return data.url
 }
 
-export function CreateServiceForm() {
+export function CreateServiceForm({ serviceId }: { serviceId?: string }) {
+  const isEditMode = Boolean(serviceId)
   const router = useRouter()
   const toast = useToast()
 
@@ -119,6 +132,10 @@ export function CreateServiceForm() {
     string | null
   >(null)
   const [isDraggingCover, setIsDraggingCover] = React.useState(false)
+  const [existingCoverUrl, setExistingCoverUrl] = React.useState<string | null>(
+    null
+  )
+  const [isLoadingService, setIsLoadingService] = React.useState(isEditMode)
 
   const [menuItems, setMenuItems] = React.useState<MenuItemDraft[]>(() => [
     createEmptyMenuItem(1),
@@ -130,15 +147,56 @@ export function CreateServiceForm() {
   const coverInputRef = React.useRef<HTMLInputElement | null>(null)
   const nextItemCounter = React.useRef(2)
 
+  // Edit mode: server theke package ene form-e bosai, dish photo shoho.
+  React.useEffect(() => {
+    if (!serviceId) return
+    let isActive = true
+    getServiceById(serviceId)
+      .then((service) => {
+        if (!isActive) return
+        setName(service.serviceName)
+        setCategory(service.category)
+        setDescription(service.description)
+        setPricePerPerson(String(service.pricePerPerson))
+        setMinGuests(String(service.minGuests))
+        setExistingCoverUrl(service.imageUrl || null)
+        setPackagePhotoPreview(service.imageUrl || null)
+        const loadedItems = (service.menuItems ?? []).map((item, index) => ({
+          id: `menu-item-${index + 1}-${Date.now()}`,
+          name: item.name,
+          category: item.category ?? "Main Course",
+          shortDescription: item.description ?? item.shortDescription ?? "",
+          photoFile: null,
+          photoPreview: item.imageUrl ?? item.photo ?? null,
+          existingPhotoUrl: item.imageUrl ?? item.photo ?? null,
+        }))
+        setMenuItems(loadedItems.length > 0 ? loadedItems : [createEmptyMenuItem(1)])
+        nextItemCounter.current = loadedItems.length + 1
+      })
+      .catch((error) => {
+        toast.error(
+          error instanceof Error ? error.message : "Could not load package."
+        )
+      })
+      .finally(() => {
+        if (isActive) setIsLoadingService(false)
+      })
+    return () => {
+      isActive = false
+    }
+    // toast stable dhore ekbar load kori
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serviceId])
+
   // Clean up object URLs on unmount
   React.useEffect(() => {
     return () => {
       if (packagePhotoPreview) {
-        URL.revokeObjectURL(packagePhotoPreview)
+        revokePreviewUrl(packagePhotoPreview)
       }
       menuItems.forEach((item) => {
         if (item.photoPreview) {
-          URL.revokeObjectURL(item.photoPreview)
+          revokePreviewUrl(item.photoPreview)
         }
       })
     }
@@ -153,7 +211,7 @@ export function CreateServiceForm() {
       return
     }
     if (packagePhotoPreview) {
-      URL.revokeObjectURL(packagePhotoPreview)
+      revokePreviewUrl(packagePhotoPreview)
     }
     setPackagePhotoFile(file)
     setPackagePhotoPreview(URL.createObjectURL(file))
@@ -162,10 +220,11 @@ export function CreateServiceForm() {
 
   function handleRemoveCoverPhoto() {
     if (packagePhotoPreview) {
-      URL.revokeObjectURL(packagePhotoPreview)
+      revokePreviewUrl(packagePhotoPreview)
     }
     setPackagePhotoFile(null)
     setPackagePhotoPreview(null)
+    setExistingCoverUrl(null)
     if (coverInputRef.current) {
       coverInputRef.current.value = ""
     }
@@ -191,7 +250,7 @@ export function CreateServiceForm() {
     }
     const target = menuItems.find((item) => item.id === id)
     if (target?.photoPreview) {
-      URL.revokeObjectURL(target.photoPreview)
+      revokePreviewUrl(target.photoPreview)
     }
     setMenuItems((prev) => prev.filter((item) => item.id !== id))
     setErrors((prev) => {
@@ -231,7 +290,7 @@ export function CreateServiceForm() {
       prev.map((item) => {
         if (item.id !== id) return item
         if (item.photoPreview) {
-          URL.revokeObjectURL(item.photoPreview)
+          revokePreviewUrl(item.photoPreview)
         }
         return {
           ...item,
@@ -247,9 +306,14 @@ export function CreateServiceForm() {
       prev.map((item) => {
         if (item.id !== id) return item
         if (item.photoPreview) {
-          URL.revokeObjectURL(item.photoPreview)
+          revokePreviewUrl(item.photoPreview)
         }
-        return { ...item, photoFile: null, photoPreview: null }
+        return {
+          ...item,
+          photoFile: null,
+          photoPreview: null,
+          existingPhotoUrl: null,
+        }
       })
     )
   }
@@ -266,7 +330,7 @@ export function CreateServiceForm() {
     if (!description.trim()) {
       nextErrors.description = "Description is required."
     }
-    if (!packagePhotoFile) {
+    if (!packagePhotoFile && !existingCoverUrl) {
       nextErrors.packagePhoto = "Package photo is required."
     }
 
@@ -306,7 +370,7 @@ export function CreateServiceForm() {
     if (isSubmitting) return
 console.log('event from data', event)
     if (!validateForm()) {
-      toast.error("Please fill in all required fields before creating.")
+      toast.error("Please fill in all required fields before saving.")
       return
     }
 
@@ -319,17 +383,19 @@ console.log('event from data', event)
       return
     }
 
-    if (!packagePhotoFile) return
+    if (!packagePhotoFile && !existingCoverUrl) return
 
     setIsSubmitting(true)
     try {
-      const coverUrl = await uploadImageFile(packagePhotoFile)
+      const coverUrl = packagePhotoFile
+        ? await uploadImageFile(packagePhotoFile)
+        : (existingCoverUrl as string)
 
       const preparedMenuItems: PackageMenuItem[] = []
       for (const item of menuItems) {
         const photoUrl = item.photoFile
           ? await uploadImageFile(item.photoFile)
-          : undefined
+          : (item.existingPhotoUrl ?? undefined)
         preparedMenuItems.push({
           name: item.name.trim(),
           category: item.category,
@@ -340,7 +406,7 @@ console.log('event from data', event)
 
       const trimmedAdditional = additionalInfo.trim()
 
-      await createService({
+      const serviceData = {
         serviceName: name.trim(),
         category,
         description: description.trim(),
@@ -348,19 +414,33 @@ console.log('event from data', event)
         minGuests: Number(minGuests),
         imageUrl: coverUrl,
         menuItems: preparedMenuItems,
-      })
+      }
 
-      toast.success("Catering package created successfully.")
+      if (serviceId) {
+        await updateService(serviceId, serviceData)
+        toast.success("Catering package updated successfully.")
+      } else {
+        await createService(serviceData)
+        toast.success("Catering package created successfully.")
+      }
       router.push("/dashboard/manager/services")
     } catch (error) {
       const message =
         error instanceof Error
           ? error.message
-          : "Could not create package. Please try again."
+          : "Could not save package. Please try again."
       toast.error(message)
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  if (isLoadingService) {
+    return (
+      <div className="mx-auto w-full max-w-5xl py-16 text-center text-sm text-muted-foreground">
+        Loading package...
+      </div>
+    )
   }
 
   return (
@@ -380,7 +460,7 @@ console.log('event from data', event)
             Catalog Management
           </p>
           <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Create Catering Package
+            {isEditMode ? "Edit Catering Package" : "Create Catering Package"}
           </h1>
         </div>
       </div>
@@ -894,7 +974,11 @@ console.log('event from data', event)
             disabled={isSubmitting}
             className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#541C2C] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#6A2438] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto dark:bg-[#7D2940] dark:hover:bg-[#93324D]"
           >
-            {isSubmitting ? "Creating Package..." : "Create Package"}
+            {isSubmitting
+              ? "Saving Package..."
+              : isEditMode
+                ? "Save Changes"
+                : "Create Package"}
           </button>
         </div>
       </form>

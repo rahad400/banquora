@@ -1,36 +1,16 @@
 import type { Metadata } from "next"
-import { ClipboardList } from "lucide-react"
-import { DashboardPageHeading } from "@/components/dashboard/DashboardPageHeading"
-import { EmptyState } from "@/components/dashboard/EmptyState"
+import { CreateServiceForm } from "@/components/dashboard/manager/CreateServiceForm"
 
 export const metadata: Metadata = {
-  title: "Package Details | BANQUORA",
+  title: "Edit Catering Package | BANQUORA",
 }
 
-// Detail page shell. Real data will load from the server API by id
-// (see dosc/API_CONNECTION.md). Until then this honest empty state shows,
-// instead of fake details.
-export default async function ManagerPackageDetailsPage({
+// Edit page: create form-tai edit mode-e use kori, menu item photo shoho.
+export default async function ManagerEditServicePage({
   params,
 }: {
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-
-  return (
-    <div className="space-y-6">
-      <DashboardPageHeading
-        eyebrow="Partner Portal"
-        title="Package Details"
-        description={`Reference: ${id}`}
-      />
-      <EmptyState
-        icon={ClipboardList}
-        title="Details not loaded yet"
-        description="This page will show the full details once the server API is connected."
-        actionLabel="Back to My Packages"
-        actionHref="/dashboard/manager/packages"
-      />
-    </div>
-  )
+  return <CreateServiceForm serviceId={id} />
 }
