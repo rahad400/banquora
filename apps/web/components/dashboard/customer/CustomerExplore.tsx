@@ -127,7 +127,7 @@ export function CustomerExplore() {
       {loading ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4">
           {Array.from({ length: 6 }).map((_, index) => (
-            <div key={index} className="h-96 animate-pulse rounded-2xl bg-[#eadfcd] dark:bg-white/10" />
+            <div key={index} className="h-80 animate-pulse rounded-2xl bg-[#eadfcd] dark:bg-white/10" />
           ))}
         </div>
       ) : error ? (
@@ -145,25 +145,26 @@ export function CustomerExplore() {
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4">
           {visible.map((item) => (
             <article key={item._id} className="overflow-hidden rounded-2xl border border-[#e3d5c0] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md dark:border-white/10 dark:bg-white/5">
-              <div className="relative aspect-[4/3] bg-[#eadfcd]">
+              <div className="relative aspect-[16/10] bg-[#eadfcd]">
                 {item.imageUrl ? (
                   <Image src={item.imageUrl} alt={item.serviceName} fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw" className="object-cover" />
                 ) : null}
               </div>
-              <div className="space-y-3 p-5">
+              <div className="space-y-2 p-4">
                 <div className="flex items-center justify-between gap-3">
                   <span className="rounded-full bg-[#f7e8e8] px-3 py-1 text-xs font-semibold text-[#541c2c]">{item.category}</span>
                   <span className="flex items-center gap-1 text-xs text-[#7a6a5f]">
                     <Users className="h-3.5 w-3.5" /> Min. {item.minGuests} guests
                   </span>
                 </div>
-                <h2 className="font-serif text-2xl leading-tight text-[#35121e] dark:text-[#faf5ed]">{item.serviceName}</h2>
-                <p className="text-sm text-[#7a6a5f]">By BANQUORA Catering Partner</p>
-                <div className="flex items-end justify-between border-t border-[#eadfcd] pt-4 dark:border-white/10">
+                <h2 className="line-clamp-1 font-serif text-xl leading-tight text-[#35121e] dark:text-[#faf5ed]">{item.serviceName}</h2>
+                <p className="line-clamp-2 min-h-10 text-sm leading-5 text-[#7a6a5f]">{item.description}</p>
+                <p className="text-xs text-[#7a6a5f]">By BANQUORA Catering Partner</p>
+                <div className="flex items-end justify-between border-t border-[#eadfcd] pt-3 dark:border-white/10">
                   <span className="text-xl font-bold text-[#541c2c] dark:text-[#c8a46a]">${item.pricePerPerson}</span>
                   <span className="text-sm text-[#7a6a5f]">per person</span>
                 </div>
-                <Link href={`/packages/${item._id}`} className="block rounded-lg bg-[#541c2c] px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-[#6b2438]">
+                <Link href={`/packages/${item._id}`} className="block rounded-lg bg-[#541c2c] px-4 py-2.5 text-center text-sm font-bold text-white transition hover:bg-[#6b2438]">
                   View Details
                 </Link>
               </div>
