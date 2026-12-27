@@ -17,6 +17,10 @@ import {
   getManagerBookings,
   updateBookingStatus,
 } from "@/lib/services/bookings-api"
+import { getProfile } from "@/lib/services/profile-api"
+
+const PAGE_SIZE = 10
+type BookingTab = "pending" | "confirmed" | "rejected" | "all"
 
 const STATUS_BADGE_STYLES: Record<BookingStatus, string> = {
   Pending:
@@ -80,16 +84,39 @@ export function ManagerBookingsView() {
   // Search URL query-te thake: ?search=customer-name
   const { values: filters, setValue: setFilter } = useQueryFilters({
     search: "",
+    status: "all",
+    page: "1",
   })
   const search = filters.search
-  const setSearch = (value: string) => setFilter("search", value)
+  const activeTab: BookingTab =
+    filters.status === "pending" ||
+    filters.status === "confirmed" ||
+    filters.status === "rejected"
+      ? filters.status
+      : "all"
+  const [businessName, setBusinessName] = React.useState("")
+  const setSearch = (value: string) => {
+    setFilter("search", value)
+    setFilter("page", "1")
+  }
+  const setTab = (tab: BookingTab) => {
+    setFilter("status", tab)
+    setFilter("page", "1")
+  }
   const [openMenuId, setOpenMenuId] = React.useState<string | null>(null)
   const [updatingId, setUpdatingId] = React.useState<string | null>(null)
   const [selectedBooking, setSelectedBooking] = React.useState<Booking | null>(
     null
   )
 
-  const partnerLabel = session?.user?.name || "Partner Portal"
+  const partnerLabel =
+    businessName || session?.user?.name || "Partner Portal"
+
+  React.useEffect(() => {
+    getProfile()
+      .then((profile) => setBusinessName(profile.businessName ?? ""))
+      .catch(() => setBusinessName(""))
+  }, [])
 
   const loadBookings = React.useCallback(async () => {
     setIsLoading(true)
@@ -203,15 +230,33 @@ export function ManagerBookingsView() {
 
   const filteredBookings = React.useMemo(() => {
     const query = search.trim().toLowerCase()
-    if (!query) return bookings
-    return bookings.filter(
-      (booking) =>
+    return bookings.filter((booking) => {
+      const tabMatch =
+        activeTab === "all" ||
+        (activeTab === "pending" && booking.status === "Pending") ||
+        (activeTab === "confirmed" && isConfirmedGroup(booking.status)) ||
+        (activeTab === "rejected" &&
+          (booking.status === "Rejected" || booking.status === "Cancelled"))
+      if (!tabMatch) return false
+      if (!query) return true
+      return (
         booking.customerName.toLowerCase().includes(query) ||
         booking.bookingId.toLowerCase().includes(query) ||
         booking.packageName.toLowerCase().includes(query) ||
         (booking.venue ?? "").toLowerCase().includes(query)
-    )
-  }, [bookings, search])
+      )
+    })
+  }, [bookings, search, activeTab])
+
+  const totalPages = Math.max(1, Math.ceil(filteredBookings.length / PAGE_SIZE))
+  const currentPage = Math.min(
+    totalPages,
+    Math.max(1, Number.parseInt(filters.page, 10) || 1)
+  )
+  const pageBookings = filteredBookings.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
+  )
 
   const hasActiveSearch = search.trim().length > 0
 
@@ -228,7 +273,7 @@ export function ManagerBookingsView() {
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             Review incoming package bookings, confirm event availability, or
-            decline requests. Package pricing is fixed per guest.
+            decline requests with a reason. Package prices are fixed per guest.
           </p>
         </div>
 
@@ -239,9 +284,8 @@ export function ManagerBookingsView() {
           />
           <div className="text-xs leading-tight">
             <p className="font-semibold text-foreground">
-              {counts.pending} Pending
+              {counts.pending} Pending Review
             </p>
-            <p className="text-muted-foreground">Review</p>
           </div>
         </div>
       </div>
@@ -281,9 +325,33 @@ export function ManagerBookingsView() {
         </div>
       </div>
 
-      {/* Search Bar */}
-      <div className="rounded-2xl border border-border bg-card p-3 shadow-xs sm:p-4">
-        <div className="relative w-full">
+      {/* Tabs + Search (Figma layout) */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-xs sm:p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              { key: "pending", label: `Pending (${counts.pending})` },
+              { key: "confirmed", label: `Confirmed (${counts.confirmed})` },
+              { key: "rejected", label: `Rejected (${counts.rejected})` },
+              { key: "all", label: `All (${counts.total})` },
+            ] as { key: BookingTab; label: string }[]
+          ).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setTab(tab.key)}
+              className={cn(
+                "inline-flex h-9 items-center rounded-lg border px-3.5 text-xs font-semibold transition-colors",
+                activeTab === tab.key
+                  ? "border-[#541C2C] bg-[#541C2C] text-white dark:border-[#7D2940] dark:bg-[#7D2940]"
+                  : "border-border bg-background text-foreground hover:border-[#C9A24B]"
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+        <div className="relative w-full lg:max-w-sm">
           <Search
             aria-hidden="true"
             className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -354,7 +422,7 @@ export function ManagerBookingsView() {
                         {hasActiveSearch ? (
                           <button
                             type="button"
-                            onClick={() => setSearch("")}
+                            onClick={() => { setSearch(""); setTab("all") }}
                             className="inline-flex h-9 items-center rounded-lg border border-border bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:border-[#C9A24B]"
                           >
                             Clear Search
@@ -378,7 +446,7 @@ export function ManagerBookingsView() {
 
               {/* Real Booking Rows */}
               {!isLoading &&
-                filteredBookings.map((booking) => {
+                pageBookings.map((booking) => {
                   const isPending = booking.status === "Pending"
                   const isBusy = updatingId === booking._id
                   const isMenuOpen = openMenuId === booking._id
@@ -539,6 +607,21 @@ export function ManagerBookingsView() {
         </div>
       </div>
 
+      {filteredBookings.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-muted-foreground">
+            Showing {(currentPage - 1) * PAGE_SIZE + 1}–
+            {Math.min(currentPage * PAGE_SIZE, filteredBookings.length)} of{" "}
+            {filteredBookings.length} requests
+          </p>
+          <div className="flex items-center gap-2">
+            <button type="button" disabled={currentPage <= 1} onClick={() => setFilter("page", String(currentPage - 1))} className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-3.5 text-xs font-semibold disabled:opacity-50">Previous</button>
+            <span className="text-xs font-medium">Page {currentPage} of {totalPages}</span>
+            <button type="button" disabled={currentPage >= totalPages} onClick={() => setFilter("page", String(currentPage + 1))} className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-3.5 text-xs font-semibold disabled:opacity-50">Next</button>
+          </div>
+        </div>
+      )}
+
       {/* Lightweight Booking Details Modal */}
       {selectedBooking && (
         <div
@@ -676,3 +759,4 @@ export function ManagerBookingsView() {
     </div>
   )
 }
+
