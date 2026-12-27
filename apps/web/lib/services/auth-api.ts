@@ -59,6 +59,16 @@ export async function connectServerAccount(
       )
     }
 
+    // JWT_SECRET server env-e na thakle token banano jabe na.
+    // Register try korle-o same error ashbe, tai ekhanei clear bolo.
+    if (loginMessage.includes("JWT_SECRET")) {
+      throw new Error(
+        "Server token pawa jay nai: server-e JWT_SECRET env set nai. " +
+          "Vercel server project-e JWT_SECRET bosiye redeploy koro, " +
+          "tarpor logout kore abar login koro."
+      )
+    }
+
     // Step 2: Login fail mane server-e account nai ba password mile nai.
     // Account na thakle register kore token nao.
     try {
@@ -70,6 +80,14 @@ export async function connectServerAccount(
     } catch (registerError) {
       const registerMessage =
         registerError instanceof Error ? registerError.message : ""
+
+      if (registerMessage.includes("JWT_SECRET")) {
+        throw new Error(
+          "Server token pawa jay nai: server-e JWT_SECRET env set nai. " +
+            "Vercel server project-e JWT_SECRET bosiye redeploy koro, " +
+            "tarpor logout kore abar login koro."
+        )
+      }
 
       // Account ache kintu password alada — code password jane na,
       // tai token banano jabe na. User-ke clear kore bolte hobe.
