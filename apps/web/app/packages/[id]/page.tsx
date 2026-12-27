@@ -4,7 +4,7 @@ import { notFound } from "next/navigation"
 import { ArrowLeft, Check, Users } from "lucide-react"
 import { getServiceById } from "@/lib/services/services-api"
 import type { CateringService } from "@/lib/api-types"
-import { BookNowActions } from "@/components/services/BookNowActions"
+import { BookNowActions } from "@/components/packages/BookNowActions"
 
 export const metadata: Metadata = {
   title: "Catering Package Details | BANQUORA",
