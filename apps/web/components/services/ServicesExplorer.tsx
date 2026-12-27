@@ -195,7 +195,7 @@ export function ServicesExplorer() {
                       <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{service.description}</p>
                       <div className="mt-auto border-t border-border pt-4">
                         <p className="text-xl font-bold text-[#541C2C] dark:text-[#E5C77B]">${service.pricePerPerson} <span className="text-sm font-normal text-muted-foreground">/ person</span></p>
-                        <Link href={`/services/${service._id}`} className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#541C2C] px-4 text-sm font-semibold text-[#FAF5ED] transition hover:bg-[#6B2438]">View Details</Link>
+                        <Link href={`/packages/${service._id}`} className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#541C2C] px-4 text-sm font-semibold text-[#FAF5ED] transition hover:bg-[#6B2438]">View Details</Link>
                       </div>
                     </div>
                   </article>

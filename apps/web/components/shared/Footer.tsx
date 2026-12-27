@@ -13,7 +13,7 @@ interface FooterLink {
 
 const PLATFORM_LINKS: FooterLink[] = [
   { label: "Home", href: "/" },
-  { label: "Catering Services", href: "/services" },
+  { label: "Catering Services", href: "/packages" },
   { label: "Event Categories", href: "/#categories" },
   { label: "About Us", href: "/about" },
 ]

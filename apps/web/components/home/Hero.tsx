@@ -134,7 +134,7 @@ export function Hero() {
               className="w-full sm:w-auto"
             >
               <Link
-                href="/services"
+                href="/packages"
                 className={cn(
                   buttonVariants({ variant: "default" }),
                   "h-12 w-full rounded-lg bg-[#CEAD62] px-7 text-sm font-semibold text-[#2A1118] shadow-sm transition-colors duration-200 hover:bg-[#D9BA73] sm:w-auto"

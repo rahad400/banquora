@@ -32,7 +32,7 @@ export default function NotFound() {
               Back to Home
             </Link>
             <Link
-              href="/services"
+              href="/packages"
               className="inline-flex h-11 items-center rounded-lg border border-[#541C2C]/40 bg-card px-5 text-sm font-semibold text-[#541C2C] transition-colors hover:border-[#C9A24B] dark:text-[#D4B05E]"
             >
               Explore Catering Services
@@ -42,10 +42,10 @@ export default function NotFound() {
             <span className="font-semibold tracking-wide text-muted-foreground uppercase">
               Popular right now:
             </span>
-            <Link href="/services" className="rounded-full border border-border bg-card px-3 py-1.5 font-medium hover:border-[#C9A24B]/60">
+            <Link href="/packages" className="rounded-full border border-border bg-card px-3 py-1.5 font-medium hover:border-[#C9A24B]/60">
               Wedding Catering
             </Link>
-            <Link href="/services" className="rounded-full border border-border bg-card px-3 py-1.5 font-medium hover:border-[#C9A24B]/60">
+            <Link href="/packages" className="rounded-full border border-border bg-card px-3 py-1.5 font-medium hover:border-[#C9A24B]/60">
               Corporate Catering
             </Link>
             <Link href="/ai-assistant" className="rounded-full border border-border bg-card px-3 py-1.5 font-medium hover:border-[#C9A24B]/60">
