@@ -17,7 +17,24 @@ const LOCAL_SERVER_URL = "http://localhost:8000"
 const fallbackUrl =
   process.env.NODE_ENV === "production" ? LIVE_SERVER_URL : LOCAL_SERVER_URL
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? fallbackUrl
+// Env value clean koro: seshe "/" thakle double slash hoye route 404 hobe.
+// Production-e env-e localhost thakleo live server use hobe,
+// na hole live site nijer PC-r server khujbe ar token pabe na.
+function cleanApiUrl(url: string | undefined): string | null {
+  if (!url) return null
+  const cleaned = url.trim().replace(/\/+$/, "")
+  if (!cleaned) return null
+  if (
+    process.env.NODE_ENV === "production" &&
+    cleaned.includes("localhost")
+  ) {
+    return null
+  }
+  return cleaned
+}
+
+export const API_BASE_URL =
+  cleanApiUrl(process.env.NEXT_PUBLIC_API_URL) ?? fallbackUrl
 
 // Login token browser-e ei naam-e save thake.
 const TOKEN_KEY = "banquora_token"

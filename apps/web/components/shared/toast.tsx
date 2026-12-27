@@ -13,9 +13,9 @@ interface ToastItem {
 }
 
 interface ToastContextValue {
-  success: (message: string) => void
-  error: (message: string) => void
-  info: (message: string) => void
+  success: (message: string, durationMs?: number) => void
+  error: (message: string, durationMs?: number) => void
+  info: (message: string, durationMs?: number) => void
 }
 
 const ToastContext = React.createContext<ToastContextValue | null>(null)
@@ -51,20 +51,24 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const show = React.useCallback(
-    (type: ToastType, message: string) => {
+    (type: ToastType, message: string, durationMs?: number) => {
       const id = nextIdRef.current
       nextIdRef.current += 1
       setToasts((prev) => [...prev, { id, type, message }])
-      window.setTimeout(() => dismiss(id), TOAST_DURATION_MS)
+      // Diagnostic error beshi khon dekhano jay durationMs diye.
+      window.setTimeout(() => dismiss(id), durationMs ?? TOAST_DURATION_MS)
     },
     [dismiss]
   )
 
   const value = React.useMemo<ToastContextValue>(
     () => ({
-      success: (message: string) => show("success", message),
-      error: (message: string) => show("error", message),
-      info: (message: string) => show("info", message),
+      success: (message: string, durationMs?: number) =>
+        show("success", message, durationMs),
+      error: (message: string, durationMs?: number) =>
+        show("error", message, durationMs),
+      info: (message: string, durationMs?: number) =>
+        show("info", message, durationMs),
     }),
     [show]
   )

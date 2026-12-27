@@ -2,7 +2,7 @@
 // Login hole token browser-e save hoy, apiFetch prottek request-e
 // Authorization: Bearer <token> header pathay.
 
-import { apiFetch, saveToken, removeToken } from "../api"
+import { API_BASE_URL, apiFetch, getToken, saveToken, removeToken } from "../api"
 import type { AuthResult } from "../api-types"
 
 export interface RegisterData {
@@ -31,6 +31,19 @@ export async function loginUser(email: string, password: string) {
   return result
 }
 
+// Token sotti save hoise kina check koro.
+// Server token na dile clear error dao, chupchap egiye jeo na.
+function checkTokenSaved(result: AuthResult): AuthResult {
+  if (!result.token || !getToken()) {
+    throw new Error(
+      "Server login hoise kintu token save hoy nai (" +
+        API_BASE_URL +
+        "). Abar login koro."
+    )
+  }
+  return result
+}
+
 // Better Auth login/register-er pore server JWT token neya hoy,
 // jate dashboard API call gula token diye kaj kore.
 // Server-e account na thakle age register kore ney.
@@ -41,7 +54,7 @@ export async function connectServerAccount(
 ) {
   // Step 1: Age server-e login try koro
   try {
-    return await loginUser(email, password)
+    return checkTokenSaved(await loginUser(email, password))
   } catch (loginError) {
     const loginMessage =
       loginError instanceof Error ? loginError.message : ""
@@ -72,11 +85,13 @@ export async function connectServerAccount(
     // Step 2: Login fail mane server-e account nai ba password mile nai.
     // Account na thakle register kore token nao.
     try {
-      return await registerUser({
-        fullName: fullName ?? email.split("@")[0] ?? "User",
-        email,
-        password,
-      })
+      return checkTokenSaved(
+        await registerUser({
+          fullName: fullName ?? email.split("@")[0] ?? "User",
+          email,
+          password,
+        })
+      )
     } catch (registerError) {
       const registerMessage =
         registerError instanceof Error ? registerError.message : ""
@@ -100,7 +115,9 @@ export async function connectServerAccount(
       }
 
       throw new Error(
-        "Server token pawa jay nai: " +
+        "Server token pawa jay nai (" +
+          API_BASE_URL +
+          "): " +
           (registerMessage || loginMessage || "unknown error")
       )
     }

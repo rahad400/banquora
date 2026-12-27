@@ -26,10 +26,14 @@ export function LoginForm() {
   const [isSubmitting, setIsSubmitting] = React.useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = React.useState(false)
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null)
+  // Token bridge fail hole page-e theke karon dekhabe,
+  // user chaile tobei dashboard-e jabe.
+  const [bridgeFailed, setBridgeFailed] = React.useState(false)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setErrorMessage(null)
+    setBridgeFailed(false)
 
     if (!EMAIL_PATTERN.test(email.trim())) {
       setErrorMessage("Please enter a valid email address.")
@@ -57,18 +61,21 @@ export function LoginForm() {
         return
       }
 
-      // Server JWT token neya (dashboard API-r jonno)
+      // Server JWT token neya (dashboard API-r jonno).
+      // Redirect-er agei await — token save na hole egobe na.
       try {
         await connectServerAccount(email.trim(), password)
       } catch (serverError) {
-        // Asol karon dekhabe — server bondho, route nai,
-        // ba server password mile nai, jeta hobe setai.
+        // Asol karon page-e rekhe dao. Age success toast + redirect
+        // error-ta lukiye felto, tai karon bojha jeto na.
         const serverMessage =
           serverError instanceof Error
             ? serverError.message
             : "Server connection failed."
-        toast.error("Signed in, but " + serverMessage)
+        toast.error("Signed in, but " + serverMessage, 20000)
         setErrorMessage(serverMessage)
+        setBridgeFailed(true)
+        return
       }
 
       toast.success("Welcome back!")
@@ -212,6 +219,20 @@ export function LoginForm() {
           <p role="alert" className="text-xs font-medium text-destructive">
             {errorMessage}
           </p>
+        )}
+
+        {bridgeFailed && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              router.push("/")
+              router.refresh()
+            }}
+            className="h-10 w-full rounded-lg text-sm font-semibold"
+          >
+            Continue without server token
+          </Button>
         )}
 
         <Button
