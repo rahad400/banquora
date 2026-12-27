@@ -189,20 +189,20 @@ export function ManagerServicesView() {
         </select>
       </div>
 
-      {/* Loading Skeleton (3-col desktop, 2-col tablet, 1-col phone) */}
+      {/* Loading Skeleton: 1-column list rows */}
       {isLoading && (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="space-y-3">
           {[1, 2, 3].map((item) => (
             <div
               key={item}
-              className="overflow-hidden rounded-2xl border border-border bg-card"
+              className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4"
             >
-              <div className="aspect-[16/10] animate-pulse bg-muted" />
-              <div className="space-y-3 p-5">
-                <div className="h-3 w-24 animate-pulse rounded bg-muted" />
-                <div className="h-5 w-3/4 animate-pulse rounded bg-muted" />
-                <div className="h-10 w-full animate-pulse rounded bg-muted" />
+              <div className="size-14 shrink-0 animate-pulse rounded-xl bg-muted" />
+              <div className="flex-1 space-y-2">
+                <div className="h-4 w-1/3 animate-pulse rounded bg-muted" />
+                <div className="h-3 w-1/4 animate-pulse rounded bg-muted" />
               </div>
+              <div className="h-9 w-24 animate-pulse rounded-lg bg-muted" />
             </div>
           ))}
         </div>
@@ -265,129 +265,67 @@ export function ManagerServicesView() {
         </div>
       )}
 
-      {/* Package Cards Grid: PC 3 / Tablet 2 / Phone 1 */}
+      {/* My Services: 1-column list rows (manager scan + actions easy) */}
       {!isLoading && filteredPackages.length > 0 && (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {filteredPackages.map((pkg) => {
-            const status = pkg.status ?? "Available"
-            const isPaused = status === "Paused"
-            const menuCount = getMenuCount(pkg)
-            const isMenuOpen = openMenuId === pkg._id
+        <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-xs">
+          <div className="min-w-[720px] divide-y divide-border">
+            {filteredPackages.map((pkg) => {
+              const status = pkg.status ?? "Available"
+              const isPaused = status === "Paused"
+              const menuCount = getMenuCount(pkg)
+              const isMenuOpen = openMenuId === pkg._id
+              const initials = pkg.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase()
 
-            return (
-              <article
-                key={pkg._id}
-                className="flex flex-col rounded-2xl border border-border bg-card shadow-xs transition-shadow hover:shadow-sm"
-              >
-                {/* Cover Image */}
-                <div className="aspect-[16/10] w-full overflow-hidden rounded-t-2xl bg-muted">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={pkg.image}
-                    alt={pkg.name}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
+              return (
+                <article key={pkg._id} className="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-[#FAF5ED] dark:hover:bg-white/5 sm:px-5">
+                  {/* Photo thumb, initials fallback */}
+                  {pkg.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={pkg.image} alt={pkg.name} className="size-14 shrink-0 rounded-xl object-cover" />
+                  ) : (
+                    <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#541C2C]/10 font-serif text-base font-bold text-[#541C2C] dark:bg-[#C9A24B]/15 dark:text-[#D4B05E]">{initials}</span>
+                  )}
 
-                {/* Card Body */}
-                <div className="flex flex-1 flex-col p-4 sm:p-5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold tracking-wider text-[#C9A24B] uppercase">
-                      {pkg.category}
-                    </span>
-                    <span
-                      className={cn(
-                        "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
-                        isPaused
-                          ? "bg-muted text-muted-foreground"
-                          : "bg-[#C9A24B]/15 text-[#8A6B22] dark:text-[#D4B05E]"
-                      )}
-                    >
-                      {status}
-                    </span>
+                  {/* Name + category */}
+                  <div className="min-w-0 flex-1">
+                    <h2 className="truncate font-serif text-base font-bold text-foreground">{pkg.name}</h2>
+                    <p className="text-xs text-muted-foreground">{pkg.category} · {menuCount} {menuCount === 1 ? "menu item" : "menu items"}</p>
                   </div>
 
-                  <h2 className="mt-1.5 font-serif text-lg font-bold leading-snug text-foreground">
-                    {pkg.name}
-                  </h2>
-
-                  <div className="my-3 border-t border-border" />
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <p className="text-xs text-muted-foreground">
-                        Price / person
-                      </p>
-                      <p className="mt-0.5 text-base font-bold text-foreground">
-                        ${pkg.pricePerPerson}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Minimum</p>
-                      <p className="mt-0.5 text-base font-semibold text-foreground">
-                        {pkg.minGuests} guests
-                      </p>
-                    </div>
+                  {/* Guests */}
+                  <div className="w-24 shrink-0">
+                    <p className="text-sm font-semibold text-foreground">{pkg.minGuests}+ guests</p>
+                    <p className="text-xs text-muted-foreground">minimum</p>
                   </div>
 
-                  <div className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <UtensilsCrossed
-                      aria-hidden="true"
-                      className="size-3.5 shrink-0 text-[#C9A24B]"
-                    />
-                    <span>
-                      {menuCount} included{" "}
-                      {menuCount === 1 ? "menu item" : "menu items"}
-                    </span>
+                  {/* Price */}
+                  <div className="w-24 shrink-0 text-right">
+                    <p className="text-base font-bold text-foreground">${pkg.pricePerPerson}</p>
+                    <p className="text-xs text-muted-foreground">per person</p>
                   </div>
 
-                  {/* Card Actions: View + "..." dropdown (closed by default) */}
-                  <div className="mt-auto flex items-center gap-2 pt-4">
-                    <Link
-                      href={`/dashboard/manager/services/${pkg._id}`}
-                      className="inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground transition-colors hover:border-[#C9A24B] hover:text-[#541C2C] dark:hover:text-[#D4B05E]"
-                    >
-                      View
-                    </Link>
+                  {/* Status */}
+                  <span className={cn("inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-semibold", isPaused ? "bg-muted text-muted-foreground" : "bg-[#C9A24B]/15 text-[#8A6B22] dark:text-[#D4B05E]")}>{status}</span>
 
+                  {/* Actions: Edit + ... only (max 2 visible) */}
+                  <div className="flex shrink-0 items-center gap-2">
+                    <Link href={`/dashboard/manager/services/${pkg._id}`} className="inline-flex h-9 items-center justify-center rounded-lg bg-[#541C2C] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#6A2438] dark:bg-[#7D2940] dark:hover:bg-[#93324D]">Edit</Link>
                     <div className="relative" data-package-menu>
-                      <button
-                        type="button"
-                        aria-label={`More actions for ${pkg.name}`}
-                        aria-expanded={isMenuOpen}
-                        disabled={deletingId === pkg._id}
-                        onClick={() =>
-                          setOpenMenuId(isMenuOpen ? null : pkg._id)
-                        }
-                        className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:border-[#C9A24B] disabled:opacity-50"
-                      >
+                      <button type="button" aria-label={`More actions for ${pkg.name}`} aria-expanded={isMenuOpen} disabled={deletingId === pkg._id} onClick={() => setOpenMenuId(isMenuOpen ? null : pkg._id)} className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:border-[#C9A24B] disabled:opacity-50">
                         <MoreHorizontal aria-hidden="true" className="size-4" />
                       </button>
-
                       {isMenuOpen && (
-                        <div className="absolute right-0 bottom-11 z-20 w-36 rounded-xl border border-border bg-popover p-1.5 shadow-lg">
-                          <Link
-                            href={`/dashboard/manager/services/${pkg._id}`}
-                            onClick={() => setOpenMenuId(null)}
-                            className="flex w-full items-center rounded-lg px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-                          >
-                            Edit
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() => void handleDelete(pkg)}
-                            className="flex w-full items-center rounded-lg px-3 py-2 text-left text-xs font-medium text-red-600 transition-colors hover:bg-red-50 dark:hover:bg-red-950/40"
-                          >
-                            Delete
-                          </button>
+                        <div className="absolute right-0 top-11 z-20 w-36 rounded-xl border border-border bg-popover p-1.5 shadow-lg">
+                          <Link href={`/dashboard/manager/services/${pkg._id}`} onClick={() => setOpenMenuId(null)} className="flex w-full items-center rounded-lg px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted">View</Link>
+                          <button type="button" onClick={() => void handleDelete(pkg)} className="flex w-full items-center rounded-lg px-3 py-2 text-left text-xs font-medium text-red-600 transition-colors hover:bg-red-50 dark:hover:bg-red-950/40">Delete</button>
                         </div>
                       )}
                     </div>
                   </div>
-                </div>
-              </article>
-            )
-          })}
+                </article>
+              )
+            })}
+          </div>
         </div>
       )}
     </div>
