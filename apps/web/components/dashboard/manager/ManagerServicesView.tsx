@@ -268,7 +268,7 @@ export function ManagerServicesView() {
       {/* My Services: 1-column list rows (manager scan + actions easy) */}
       {!isLoading && filteredPackages.length > 0 && (
         <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-xs">
-          <div className="min-w-[720px] divide-y divide-border">
+          <div className="min-w-[800px] divide-y divide-border">
             {filteredPackages.map((pkg) => {
               const status = pkg.status ?? "Available"
               const isPaused = status === "Paused"
@@ -307,8 +307,9 @@ export function ManagerServicesView() {
                   {/* Status */}
                   <span className={cn("inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-semibold", isPaused ? "bg-muted text-muted-foreground" : "bg-[#C9A24B]/15 text-[#8A6B22] dark:text-[#D4B05E]")}>{status}</span>
 
-                  {/* Actions: Edit + ... only (max 2 visible) */}
+                  {/* Actions: View + Edit visible, Delete in ... dropdown */}
                   <div className="flex shrink-0 items-center gap-2">
+                    <Link href={`/services/${pkg._id}`} className="inline-flex h-9 items-center justify-center rounded-lg border border-[#541C2C]/30 bg-background px-4 text-xs font-semibold text-[#541C2C] transition-colors hover:border-[#C9A24B] hover:bg-[#FAF5ED] dark:border-[#C9A24B]/40 dark:text-[#D4B05E] dark:hover:bg-white/5">View</Link>
                     <Link href={`/dashboard/manager/services/${pkg._id}`} className="inline-flex h-9 items-center justify-center rounded-lg bg-[#541C2C] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#6A2438] dark:bg-[#7D2940] dark:hover:bg-[#93324D]">Edit</Link>
                     <div className="relative" data-package-menu>
                       <button type="button" aria-label={`More actions for ${pkg.name}`} aria-expanded={isMenuOpen} disabled={deletingId === pkg._id} onClick={() => setOpenMenuId(isMenuOpen ? null : pkg._id)} className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:border-[#C9A24B] disabled:opacity-50">
@@ -316,7 +317,6 @@ export function ManagerServicesView() {
                       </button>
                       {isMenuOpen && (
                         <div className="absolute right-0 top-11 z-20 w-36 rounded-xl border border-border bg-popover p-1.5 shadow-lg">
-                          <Link href={`/dashboard/manager/services/${pkg._id}`} onClick={() => setOpenMenuId(null)} className="flex w-full items-center rounded-lg px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted">View</Link>
                           <button type="button" onClick={() => void handleDelete(pkg)} className="flex w-full items-center rounded-lg px-3 py-2 text-left text-xs font-medium text-red-600 transition-colors hover:bg-red-50 dark:hover:bg-red-950/40">Delete</button>
                         </div>
                       )}
