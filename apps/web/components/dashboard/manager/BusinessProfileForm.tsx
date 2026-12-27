@@ -6,7 +6,7 @@
 // Step 3: Save chaple logo upload kore profile API-te pathao
 
 import * as React from "react"
-import { BadgeCheck, Camera, CloudUpload, Loader2, Upload } from "lucide-react"
+import { BadgeCheck, Camera, Loader2 } from "lucide-react"
 
 import { useToast } from "@/components/shared/toast"
 import { getManagerDashboard } from "@/lib/services/dashboard-api"
@@ -85,7 +85,6 @@ export function BusinessProfileForm() {
   const [logoPreview, setLogoPreview] = React.useState<string | null>(null)
   const [coverFile, setCoverFile] = React.useState<File | null>(null)
   const [coverPreview, setCoverPreview] = React.useState<string | null>(null)
-  const [isDragging, setIsDragging] = React.useState(false)
   const logoInputRef = React.useRef<HTMLInputElement>(null)
   const coverInputRef = React.useRef<HTMLInputElement>(null)
 
@@ -407,73 +406,14 @@ export function BusinessProfileForm() {
             </label>
           </div>
 
-          <div>
-            <span className="mb-1.5 block text-sm font-semibold">Business Photo / Logo</span>
-            <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_220px]">
-              <div
-                onDragOver={(event) => {
-                  event.preventDefault()
-                  setIsDragging(true)
-                }}
-                onDragLeave={() => setIsDragging(false)}
-                onDrop={(event) => {
-                  event.preventDefault()
-                  setIsDragging(false)
-                  pickLogo(event.dataTransfer.files?.[0] ?? null)
-                }}
-                className={`flex min-h-32 items-center gap-4 rounded-xl border-2 border-dashed p-5 transition ${
-                  isDragging
-                    ? "border-[#C8A46A] bg-[#F3E3C3]/50"
-                    : "border-[#D8C7A5] bg-[#FBF6EC] dark:border-white/15 dark:bg-white/5"
-                }`}
-              >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-[#E7DCC8] bg-white text-[#541C2C] dark:border-white/10 dark:bg-white/10 dark:text-[#E7C98A]">
-                  <CloudUpload className="size-5" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">Drag &amp; drop logo or kitchen photo</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">JPG, PNG, or WebP max 5MB</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => logoInputRef.current?.click()}
-                  className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border border-[#E7C9D2] bg-[#FBEDEF] px-4 text-sm font-semibold text-[#541C2C] transition hover:bg-[#F6DCE3] dark:border-white/10 dark:bg-white/10 dark:text-[#FAF5ED]"
-                >
-                  <Upload className="size-4" />
-                  Upload Photo
-                </button>
-                <input
-                  ref={logoInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="hidden"
-                  onChange={(event) => pickLogo(event.target.files?.[0] ?? null)}
-                />
-              </div>
-
-              <div>
-                <div className="flex h-32 items-center justify-center overflow-hidden rounded-xl bg-[#E9E4DA] dark:bg-white/10">
-                  {shownLogo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={shownLogo} alt="Business logo preview" className="h-full w-full object-cover" />
-                  ) : (
-                    <span className="text-sm text-muted-foreground">No photo yet</span>
-                  )}
-                </div>
-                {shownLogo ? (
-                  <div className="mt-2 flex justify-end gap-2 text-xs font-semibold">
-                    <button type="button" onClick={() => logoInputRef.current?.click()} className="text-[#541C2C] hover:underline dark:text-[#E7C98A]">
-                      Change
-                    </button>
-                    <span className="text-muted-foreground">·</span>
-                    <button type="button" onClick={removeLogo} className="text-red-600 hover:underline">
-                      Remove
-                    </button>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          </div>
+          {/* Logo add shudhu left preview circle theke — hidden input ta ekhane thake */}
+          <input
+            ref={logoInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            onChange={(event) => pickLogo(event.target.files?.[0] ?? null)}
+          />
 
           <div className="border-t border-[#E7DCC8] pt-5 dark:border-white/10">
             <div className="flex flex-wrap items-center justify-between gap-2">
