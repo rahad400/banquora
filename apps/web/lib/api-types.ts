@@ -144,6 +144,10 @@ export interface UserProfile {
   imageUrl?: string
   businessName?: string
   businessDescription?: string
+  businessEmail?: string
+  businessCoverUrl?: string
+  city?: string
+  country?: string
   isActive?: boolean
   createdAt: string
 }

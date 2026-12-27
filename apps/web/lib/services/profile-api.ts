@@ -13,6 +13,10 @@ export interface UpdateProfileData {
   // Manager-er business info
   businessName?: string
   businessDescription?: string
+  businessEmail?: string
+  businessCoverUrl?: string
+  city?: string
+  country?: string
 }
 
 export function getProfile() {
