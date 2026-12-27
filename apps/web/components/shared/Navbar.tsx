@@ -27,8 +27,8 @@ interface NavItem {
 const NAV_LINKS: NavItem[] = [
   { label: "Home", href: "/" },
   { label: " Services", href: "/services" },
-  { label: "About Us", href: "/about" },
-  { label: "Contact Us", href: "/contact" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ]
 
 function getDashboardHref(role?: string | null): string {
