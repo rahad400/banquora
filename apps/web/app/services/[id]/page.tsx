@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, Check, Users } from "lucide-react"
 import { getServiceById } from "@/lib/services/services-api"
+import { BookNowActions } from "@/components/services/BookNowActions"
 
 export const metadata: Metadata = {
   title: "Catering Package Details | BANQUORA",
@@ -158,18 +159,7 @@ export default async function ServiceDetailsPage({
                 {service.isAvailable ? "Available for booking" : "Currently paused"}
               </p>
 
-              <Link
-                href="/login"
-                className="mt-5 flex h-12 items-center justify-center rounded-lg bg-[#541C2C] px-5 text-sm font-semibold text-[#FAF5ED] transition hover:bg-[#6B2438]"
-              >
-                Book Now
-              </Link>
-              <Link
-                href="/register"
-                className="mt-3 flex h-12 items-center justify-center rounded-lg border border-border px-5 text-sm font-semibold text-foreground transition hover:bg-muted"
-              >
-                Create Account to Book
-              </Link>
+              <BookNowActions />
               <p className="mt-3 text-center text-xs text-muted-foreground">
                 No advance payment. Pay only after your event is completed.
               </p>

@@ -133,7 +133,7 @@ export function ServicesExplorer() {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[280px_1fr] lg:px-8 lg:py-12">
+      <div className="mx-auto grid max-w-7xl items-start gap-6 px-4 py-8 sm:px-6 lg:min-h-[calc(100vh-6rem)] lg:grid-cols-[280px_1fr] lg:px-8 lg:py-12">
         <div className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">{filterCard}</div>
         <div>
           <button type="button" onClick={() => setFiltersOpen((open) => !open)} className="mb-4 inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-white px-4 text-sm font-semibold text-foreground dark:bg-card lg:hidden">
