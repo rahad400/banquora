@@ -3,7 +3,6 @@
 import * as React from "react"
 import Link from "next/link"
 import {
-  MoreHorizontal,
   Plus,
   Search,
   Trash2,
@@ -51,7 +50,6 @@ export function ManagerServicesView() {
   const [search, setSearch] = React.useState("")
   const [selectedCategory, setSelectedCategory] =
     React.useState<string>("All Categories")
-  const [openMenuId, setOpenMenuId] = React.useState<string | null>(null)
   const [deletingId, setDeletingId] = React.useState<string | null>(null)
   const [packageToDelete, setPackageToDelete] =
     React.useState<CateringService | null>(null)
@@ -78,33 +76,7 @@ export function ManagerServicesView() {
     void loadPackages()
   }, [loadPackages])
 
-  // Close open "..." dropdown on outside click or Escape key
-  React.useEffect(() => {
-    if (!openMenuId) return
-
-    function handleClickOutside(event: MouseEvent) {
-      const target = event.target as HTMLElement | null
-      if (!target?.closest("[data-package-menu]")) {
-        setOpenMenuId(null)
-      }
-    }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpenMenuId(null)
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside)
-    document.addEventListener("keydown", handleKeyDown)
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside)
-      document.removeEventListener("keydown", handleKeyDown)
-    }
-  }, [openMenuId])
-
   async function handleDelete(pkg: CateringService) {
-    setOpenMenuId(null)
     setPackageToDelete(null)
 
     const previous = packages
@@ -284,7 +256,6 @@ export function ManagerServicesView() {
               const status = pkg.status ?? "Available"
               const isPaused = status === "Paused"
               const menuCount = getMenuCount(pkg)
-              const isMenuOpen = openMenuId === pkg._id
               const initials = pkg.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase()
 
               return (
@@ -318,20 +289,13 @@ export function ManagerServicesView() {
                   {/* Status */}
                   <span className={cn("inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-semibold", isPaused ? "bg-muted text-muted-foreground" : "bg-[#C9A24B]/15 text-[#8A6B22] dark:text-[#D4B05E]")}>{status}</span>
 
-                  {/* Actions: View + Edit visible, Delete in ... dropdown */}
+                  {/* Actions: View + Edit + Delete icon visible */}
                   <div className="flex shrink-0 items-center gap-2">
                     <Link href={`/services/${pkg._id}`} className="inline-flex h-9 items-center justify-center rounded-lg border border-[#541C2C]/30 bg-background px-4 text-xs font-semibold text-[#541C2C] transition-colors hover:border-[#C9A24B] hover:bg-[#FAF5ED] dark:border-[#C9A24B]/40 dark:text-[#D4B05E] dark:hover:bg-white/5">View</Link>
                     <Link href={`/dashboard/manager/services/${pkg._id}`} className="inline-flex h-9 items-center justify-center rounded-lg bg-[#541C2C] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#6A2438] dark:bg-[#7D2940] dark:hover:bg-[#93324D]">Edit</Link>
-                    <div className="relative" data-package-menu>
-                      <button type="button" aria-label={`More actions for ${pkg.name}`} aria-expanded={isMenuOpen} disabled={deletingId === pkg._id} onClick={() => setOpenMenuId(isMenuOpen ? null : pkg._id)} className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:border-[#C9A24B] disabled:opacity-50">
-                        <MoreHorizontal aria-hidden="true" className="size-4" />
-                      </button>
-                      {isMenuOpen && (
-                        <div className="absolute right-0 top-11 z-20 w-36 rounded-xl border border-border bg-popover p-1.5 shadow-lg">
-                          <button type="button" onClick={() => { setOpenMenuId(null); setPackageToDelete(pkg) }} className="flex w-full items-center rounded-lg px-3 py-2 text-left text-xs font-medium text-red-600 transition-colors hover:bg-red-50 dark:hover:bg-red-950/40">Delete</button>
-                        </div>
-                      )}
-                    </div>
+                    <button type="button" aria-label="Delete package" title="Delete package" disabled={deletingId === pkg._id} onClick={() => setPackageToDelete(pkg)} className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:hover:border-red-900 dark:hover:bg-red-950/40">
+                      <Trash2 aria-hidden="true" className="size-4" />
+                    </button>
                   </div>
                 </article>
               )
