@@ -1,7 +1,16 @@
+import { randomUUID } from "crypto"
+import { mkdir, writeFile } from "fs/promises"
+import path from "path"
 import { NextResponse } from "next/server"
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"]
+
+const MIME_TO_EXT: Record<string, string> = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+}
 
 interface ImgbbResponse {
   success?: boolean
@@ -33,18 +42,38 @@ export async function POST(request: Request): Promise<NextResponse> {
     return errorResponse("Please upload a JPG, PNG, or WebP image.", 400)
   }
   if (file.size > MAX_FILE_SIZE_BYTES) {
-    return errorResponse("Profile photo must be 5MB or smaller.", 400)
+    return errorResponse("Photo must be 5MB or smaller.", 400)
   }
 
-  const apiKey = process.env.IMGBB_API_KEY
+  const buffer = Buffer.from(await file.arrayBuffer())
+  const apiKey = (
+    process.env.IMGBB_API_KEY || process.env.NEXT_PUBLIC_IMGBB_API_KEY
+  )?.trim()
+
   if (!apiKey) {
+    // Local dev fallback: save to public/uploads when IMGBB_API_KEY is not set yet
+    if (process.env.NODE_ENV !== "production") {
+      try {
+        const ext = MIME_TO_EXT[file.type] ?? ".jpg"
+        const filename = `${Date.now()}-${randomUUID()}${ext}`
+        const uploadsDir = path.join(process.cwd(), "public", "uploads")
+        await mkdir(uploadsDir, { recursive: true })
+        await writeFile(path.join(uploadsDir, filename), buffer)
+        return NextResponse.json({ url: `/uploads/${filename}` })
+      } catch {
+        return errorResponse(
+          "Local photo upload failed. Add IMGBB_API_KEY to apps/web/.env and restart the dev server.",
+          500
+        )
+      }
+    }
+
     return errorResponse(
-      "Photo upload is not configured yet. Remove the photo to continue, or add IMGBB_API_KEY.",
+      "Photo upload is not configured yet. Add IMGBB_API_KEY to your environment variables.",
       501
     )
   }
 
-  const buffer = Buffer.from(await file.arrayBuffer())
   const uploadBody = new FormData()
   uploadBody.append("key", apiKey)
   uploadBody.append("image", buffer.toString("base64"))

@@ -27,7 +27,8 @@ export type BookingStage =
   | "Rejected"
   | "Cancelled"
 
-export type PaymentStatus = "Unpaid" | "Paid" | "Pending" | "Failed" | "Refunded"
+export type PaymentStatus =
+  "Unpaid" | "Paid" | "Pending" | "Failed" | "Refunded"
 
 export interface MonthlyRevenuePoint {
   month: string
@@ -195,9 +196,8 @@ export function ManagerOverview({
             {businessTitle}
           </h1>
         </div>
-
         <Link
-          href="/dashboard/manager/packages"
+          href="/dashboard/manager/packages/create"
           className={cn(
             buttonVariants({ variant: "default" }),
             "h-10 w-fit gap-2 rounded-lg bg-[#541C2C] px-4 text-sm font-semibold text-white hover:bg-[#421522] dark:bg-[#7D2940] dark:text-[#FAF5ED] dark:hover:bg-[#91314B]"

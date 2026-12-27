@@ -96,8 +96,8 @@ export const DASHBOARD_PORTALS: Record<DashboardRole, DashboardPortalConfig> = {
         exact: true,
       },
       {
-        label: "My Packages",
-        href: "/dashboard/manager/packages",
+        label: "My Services",
+        href: "/dashboard/manager/services",
         icon: UtensilsCrossed,
       },
       {
@@ -145,8 +145,8 @@ export const DASHBOARD_PORTALS: Record<DashboardRole, DashboardPortalConfig> = {
       { label: "Managers", href: "/dashboard/admin/managers", icon: Building2 },
       { label: "Customers", href: "/dashboard/admin/customers", icon: Users },
       {
-        label: "Packages",
-        href: "/dashboard/admin/packages",
+        label: "Services",
+        href: "/dashboard/admin/services",
         icon: UtensilsCrossed,
       },
       { label: "Categories", href: "/dashboard/admin/categories", icon: Tags },

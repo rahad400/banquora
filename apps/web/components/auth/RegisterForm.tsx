@@ -20,6 +20,7 @@ import { BrandLogo } from "@/components/shared/BrandLogo"
 import { ThemeToggle } from "@/components/shared/ThemeToggle"
 import { useToast } from "@/components/shared/toast"
 import { authClient } from "@/lib/auth-client"
+import { connectServerAccount } from "@/lib/services/auth-api"
 
 const MAX_PHOTO_SIZE_BYTES = 5 * 1024 * 1024
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"]
@@ -163,6 +164,15 @@ export function RegisterForm() {
         setErrorMessage(message)
         toast.error(message)
         return
+      }
+
+      // Server JWT token neya (dashboard API-r jonno)
+      try {
+        await connectServerAccount(email.trim(), password, name.trim())
+      } catch {
+        toast.error(
+          "Account created, but server connection failed. Is banquora_server running?"
+        )
       }
 
       toast.success("Account created. Welcome to BANQUORA!")

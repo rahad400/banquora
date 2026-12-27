@@ -40,24 +40,26 @@ export function DashboardSidebar({ config }: DashboardSidebarProps) {
       collapsible="icon"
       className="border-r border-sidebar-border bg-sidebar text-sidebar-foreground"
     >
-      <SidebarHeader className="border-b border-sidebar-border px-4 py-4 group-data-[collapsible=icon]:px-2">
-        <Link
-          href="/"
-          onClick={() => setOpenMobile(false)}
-          className="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-        >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#D4B05E] text-[#35121E] shadow-xs">
-            <Utensils aria-hidden="true" className="size-4.5 stroke-[2.2]" />
-          </span>
-          <span className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
-            <span className="font-serif text-base font-bold tracking-[0.06em] text-[#FAF5ED]">
-              BANQUORA
+      <SidebarHeader className="border-b border-sidebar-border p-0">
+        <div className="flex h-16 items-center px-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2">
+          <Link
+            href="/"
+            onClick={() => setOpenMobile(false)}
+            className="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          >
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#D4B05E] text-[#35121E] shadow-xs">
+              <Utensils aria-hidden="true" className="size-4.5 stroke-[2.2]" />
             </span>
-            <span className="truncate text-[11px] font-medium text-[#D9C7BC]">
-              {config.portalSubtitle}
+            <span className="flex min-w-0 flex-col leading-tight group-data-[collapsible=icon]:hidden">
+              <span className="font-serif text-base font-bold tracking-[0.06em] text-[#FAF5ED]">
+                BANQUORA
+              </span>
+              <span className="truncate text-[11px] font-medium text-[#D9C7BC]">
+                {config.portalSubtitle}
+              </span>
             </span>
-          </span>
-        </Link>
+          </Link>
+        </div>
       </SidebarHeader>
 
       <SidebarContent className="px-2.5 py-4 group-data-[collapsible=icon]:px-2">
