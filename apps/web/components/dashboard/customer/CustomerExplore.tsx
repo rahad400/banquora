@@ -4,6 +4,7 @@ import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { Search, SearchX, Users } from "lucide-react"
+import { motion, useReducedMotion } from "motion/react"
 import { getServices } from "@/lib/services/services-api"
 import type { CateringService } from "@/lib/api-types"
 import { useQueryFilters } from "@/lib/use-query-filters"
@@ -22,6 +23,7 @@ export function CustomerExplore() {
   const [packages, setPackages] = React.useState<CateringService[]>([])
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState("")
+  const reduceMotion = useReducedMotion()
 
   React.useEffect(() => {
     let active = true
@@ -113,7 +115,7 @@ export function CustomerExplore() {
             <option value="name">Name: A to Z</option>
           </select>
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#eadfcd] pt-3 dark:border-white/10">
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#eadfcd] pt-2 dark:border-white/10">
           <span className="rounded-full bg-[#f7e8e8] px-3 py-1 text-xs font-semibold text-[#541c2c]">
             {values.category === "all" ? "All Categories" : values.category}
           </span>
@@ -127,7 +129,7 @@ export function CustomerExplore() {
       {loading ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4">
           {Array.from({ length: 6 }).map((_, index) => (
-            <div key={index} className="h-80 animate-pulse rounded-2xl bg-[#eadfcd] dark:bg-white/10" />
+            <div key={index} className="h-72 animate-pulse rounded-2xl bg-[#eadfcd] dark:bg-white/10" />
           ))}
         </div>
       ) : error ? (
@@ -143,34 +145,44 @@ export function CustomerExplore() {
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4">
-          {visible.map((item) => (
-            <article key={item._id} className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#e3d5c0] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md dark:border-white/10 dark:bg-white/5">
-              <div className="relative aspect-[16/10] bg-[#eadfcd]">
+          {visible.map((item, index) => (
+            <motion.article
+              key={item._id}
+              initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.45, delay: Math.min(index, 7) * 0.05, ease: "easeOut" }}
+              whileHover={reduceMotion ? undefined : { y: -4 }}
+              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#e3d5c0] bg-white shadow-sm transition-shadow hover:shadow-md dark:border-white/10 dark:bg-white/5"
+            >
+              <div className="relative aspect-[16/9] overflow-hidden bg-[#eadfcd]">
                 {item.imageUrl ? (
-                  <Image src={item.imageUrl} alt={item.serviceName} fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw" className="object-cover" />
+                  <Image src={item.imageUrl} alt={item.serviceName} fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
                 ) : null}
               </div>
-              <div className="flex flex-1 flex-col gap-2 p-4">
+              <div className="flex flex-1 flex-col gap-1.5 p-3.5">
                 <div className="flex items-center justify-between gap-3">
                   <span className="rounded-full bg-[#f7e8e8] px-3 py-1 text-xs font-semibold text-[#541c2c]">{item.category}</span>
                   <span className="flex items-center gap-1 text-xs text-[#7a6a5f]">
                     <Users className="h-3.5 w-3.5" /> Min. {item.minGuests} guests
                   </span>
                 </div>
-                <h2 className="line-clamp-2 min-h-14 font-serif text-xl leading-7 text-[#35121e] dark:text-[#faf5ed]">{item.serviceName}</h2>
-                <p className="line-clamp-2 min-h-10 text-sm leading-5 text-[#7a6a5f]">{item.description}</p>
+                <h2 className="line-clamp-2 min-h-12 font-serif text-lg leading-6 text-[#35121e] dark:text-[#faf5ed]">{item.serviceName}</h2>
+                <p className="line-clamp-2 min-h-9 text-[13px] leading-[18px] text-[#7a6a5f]">{item.description}</p>
                 <p className="text-xs text-[#7a6a5f]">By BANQUORA Catering Partner</p>
-                <div className="mt-auto space-y-2 pt-1">
-                  <div className="flex items-end justify-between border-t border-[#eadfcd] pt-3 dark:border-white/10">
-                    <span className="text-xl font-bold text-[#541c2c] dark:text-[#c8a46a]">${item.pricePerPerson}</span>
+                <div className="mt-auto space-y-1.5 pt-1">
+                  <div className="flex items-end justify-between border-t border-[#eadfcd] pt-2 dark:border-white/10">
+                    <span className="text-lg font-bold text-[#541c2c] dark:text-[#c8a46a]">${item.pricePerPerson}</span>
                     <span className="text-sm text-[#7a6a5f]">per person</span>
                   </div>
-                  <Link href={`/packages/${item._id}`} className="block rounded-lg bg-[#541c2c] px-4 py-2.5 text-center text-sm font-bold text-white transition hover:bg-[#6b2438]">
-                    View Details
-                  </Link>
+                  <motion.span whileTap={reduceMotion ? undefined : { scale: 0.97 }} className="block">
+                    <Link href={`/packages/${item._id}`} className="block rounded-lg bg-[#541c2c] px-4 py-2 text-center text-sm font-bold text-white transition hover:bg-[#6b2438]">
+                      View Details
+                    </Link>
+                  </motion.span>
                 </div>
               </div>
-            </article>
+            </motion.article>
           ))}
         </div>
       )}
