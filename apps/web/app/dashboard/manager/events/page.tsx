@@ -1,5 +1,5 @@
+import { Suspense } from "react"
 import type { Metadata } from "next"
-import { DashboardPageHeading } from "@/components/dashboard/DashboardPageHeading"
 import { ManagerEventsView } from "@/components/dashboard/manager/ManagerEventsView"
 
 export const metadata: Metadata = {
@@ -10,13 +10,10 @@ export const metadata: Metadata = {
 // Completed dile customer Pay korte parbe.
 export default function ManagerEventsPage() {
   return (
-    <div className="space-y-6">
-      <DashboardPageHeading
-        eyebrow="Partner Portal"
-        title="Confirmed Events"
-        description="Accepted bookings you are preparing for, in event-date order."
-      />
+    <Suspense
+      fallback={<div className="h-64 animate-pulse rounded-2xl bg-muted" />}
+    >
       <ManagerEventsView />
-    </div>
+    </Suspense>
   )
 }
