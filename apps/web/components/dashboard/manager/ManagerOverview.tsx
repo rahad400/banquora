@@ -157,6 +157,41 @@ function mapBooking(
   }
 }
 
+
+// Count-up number for KPI cards. Easy logic: animate 0 -> value once.
+function AnimatedKpiValue({
+  value,
+  format,
+  reduceMotion,
+}: {
+  value: number
+  format: (amount: number) => string
+  reduceMotion: boolean | null
+}) {
+  const [shown, setShown] = React.useState(reduceMotion ? value : 0)
+
+  React.useEffect(() => {
+    if (reduceMotion) {
+      setShown(value)
+      return
+    }
+    let frame = 0
+    const start = performance.now()
+    const duration = 900
+    const tick = (now: number) => {
+      const progress = Math.min((now - start) / duration, 1)
+      // ease-out so the number slows down near the end
+      const eased = 1 - Math.pow(1 - progress, 3)
+      setShown(Math.round(value * eased))
+      if (progress < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [value, reduceMotion])
+
+  return <>{format(shown)}</>
+}
+
 export function ManagerOverview() {
   const { data: session } = useSession()
   const toast = useToast()
@@ -288,42 +323,48 @@ export function ManagerOverview() {
   const kpiCards = [
     {
       label: "Total Packages",
-      value: String(totalPackages),
+      value: totalPackages,
+      format: (amount: number) => String(amount),
       icon: UtensilsCrossed,
       iconClass: "bg-[#541C2C]/8 text-[#541C2C] dark:text-[#E6CB88]",
       accent: false,
     },
     {
       label: "Booking Requests",
-      value: String(pendingRequests.length),
+      value: pendingRequests.length,
+      format: (amount: number) => String(amount),
       icon: Inbox,
       iconClass: "bg-[#C9A24B]/18 text-[#7A5A1A] dark:text-[#E6CB88]",
       accent: false,
     },
     {
       label: "Confirmed Bookings",
-      value: String(activeConfirmed.length),
+      value: activeConfirmed.length,
+      format: (amount: number) => String(amount),
       icon: CalendarCheck,
       iconClass: "bg-[#541C2C]/8 text-[#541C2C] dark:text-[#E6CB88]",
       accent: false,
     },
     {
       label: "Completed Events",
-      value: String(completedEvents.length),
+      value: completedEvents.length,
+      format: (amount: number) => String(amount),
       icon: CheckCircle2,
       iconClass: "bg-[#C9A24B]/18 text-[#7A5A1A] dark:text-[#E6CB88]",
       accent: false,
     },
     {
       label: "Total Revenue Received",
-      value: formatUsd(totalRevenue),
+      value: totalRevenue,
+      format: formatUsd,
       icon: Wallet,
       iconClass: "bg-[#C9A24B]/18 text-[#7A5A1A] dark:text-[#E6CB88]",
       accent: false,
     },
     {
       label: "Awaiting Payment",
-      value: formatUsd(awaitingPayment),
+      value: awaitingPayment,
+      format: formatUsd,
       icon: Clock,
       iconClass: "bg-[#541C2C]/8 text-[#541C2C] dark:text-[#E6CB88]",
       accent: true,
@@ -378,7 +419,7 @@ export function ManagerOverview() {
 
       <section
         aria-label="Key metrics"
-        className="grid grid-cols-1 gap-4 min-[430px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4"
+        className="grid grid-cols-1 gap-4 min-[430px]:grid-cols-2 lg:grid-cols-3"
       >
         {kpiCards.map((card, index) => {
           const Icon = card.icon
@@ -392,31 +433,43 @@ export function ManagerOverview() {
                 delay: reduceMotion ? 0 : Math.min(index, 5) * 0.06,
                 ease: "easeOut",
               }}
-              whileHover={reduceMotion ? undefined : { y: -3 }}
-              className="flex min-h-[112px] min-w-0 flex-col justify-between rounded-xl border border-[#E5D8C8] bg-card p-5 shadow-[0_1px_2px_rgba(53,18,30,0.04)] dark:border-border"
+              whileHover={reduceMotion ? undefined : { y: -4 }}
+              className="group relative flex min-h-[128px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#E5D8C8] bg-gradient-to-br from-card via-card to-[#FAF5ED] p-5 shadow-[0_1px_2px_rgba(53,18,30,0.05)] transition-shadow duration-300 hover:shadow-[0_14px_30px_-12px_rgba(84,28,44,0.35)] dark:border-border dark:to-card"
             >
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#541C2C] via-[#C9A24B] to-[#541C2C] opacity-80"
+              />
               <div className="flex items-start justify-between gap-3">
                 <p className="min-w-0 text-[11px] leading-4 font-semibold tracking-[0.12em] break-words text-muted-foreground uppercase">
                   {card.label}
                 </p>
                 <span
                   className={cn(
-                    "inline-flex size-9 shrink-0 items-center justify-center rounded-lg",
+                    "inline-flex size-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-black/5 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 dark:ring-white/10",
                     card.iconClass
                   )}
                 >
-                  <Icon aria-hidden="true" className="size-4" />
+                  <Icon aria-hidden="true" className="size-5" />
                 </span>
               </div>
               <p
                 className={cn(
-                  "mt-4 font-serif text-[30px] leading-none font-bold tracking-tight break-words",
+                  "mt-4 font-serif text-[34px] leading-none font-bold tracking-tight break-words tabular-nums",
                   card.accent
                     ? "text-[#541C2C] dark:text-[#D4B05E]"
                     : "text-foreground"
                 )}
               >
-                {isLoading ? "—" : card.value}
+                {isLoading ? (
+                  "—"
+                ) : (
+                  <AnimatedKpiValue
+                    value={card.value}
+                    format={card.format}
+                    reduceMotion={reduceMotion}
+                  />
+                )}
               </p>
             </motion.article>
           )
