@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { usePathname } from "next/navigation"
+import { AiChatWidget } from "@/components/ai/AiChatWidget"
 import { Footer } from "./Footer"
 import { Navbar } from "./Navbar"
 
@@ -33,6 +34,8 @@ export function PublicShell({ children }: PublicShellProps) {
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />
+      {/* Public AI chatbot — login charai sob visitor use korte parbe */}
+      <AiChatWidget />
     </>
   )
 }
