@@ -14,7 +14,12 @@ import type { CateringService } from "@/lib/api-types"
 import { getServices } from "@/lib/services/services-api"
 
 const CATEGORY_ORDER = ["Wedding", "Corporate", "Birthday", "Outdoor", "Family"]
-const FEATURED_CATEGORIES = ["Wedding", "Corporate", "Family"]
+// Featured-e 3 rokom budget dekhabo: Luxury $45, Premium $32, Standard $20.
+const FEATURED_PICKS = [
+  { category: "Wedding", targetPrice: 45 },
+  { category: "Corporate", targetPrice: 32 },
+  { category: "Family", targetPrice: 20 },
+]
 
 // Ekta category-r package gula theke sobcheye bhalo-ta nao:
 // age boro price tier, tarpor notun package.
@@ -23,6 +28,15 @@ function bestPackage(
 ): CateringService | undefined {
   return [...packages].sort(
     (a, b) => b.pricePerPerson - a.pricePerPerson
+  )[0]
+}
+
+// Target price-er kachakachi package nao (exact tier thakle setai).
+function packageNearPrice(packages: CateringService[], targetPrice: number) {
+  return [...packages].sort(
+    (a, b) =>
+      Math.abs(a.pricePerPerson - targetPrice) -
+      Math.abs(b.pricePerPerson - targetPrice)
   )[0]
 }
 
@@ -91,8 +105,11 @@ export function PackageShowcase() {
 
   // Featured: 3 category theke ekta kore, na thakle onno package diye puron.
   const featured: CateringService[] = []
-  for (const category of FEATURED_CATEGORIES) {
-    const best = bestPackage(packages.filter((item) => item.category === category))
+  for (const pick of FEATURED_PICKS) {
+    const best = packageNearPrice(
+      packages.filter((item) => item.category === pick.category),
+      pick.targetPrice
+    )
     if (best) featured.push(best)
   }
   for (const item of packages) {
