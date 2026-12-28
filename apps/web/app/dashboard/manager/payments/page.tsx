@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { DashboardPageHeading } from "@/components/dashboard/DashboardPageHeading"
+import { Suspense } from "react"
 import { ManagerPaymentsView } from "@/components/dashboard/manager/ManagerPaymentsView"
 
 export const metadata: Metadata = {
@@ -7,15 +7,13 @@ export const metadata: Metadata = {
 }
 
 // Dynamic revenue: real server payment + awaiting total.
+// Search/tab query params-er jonno Suspense lagbe.
 export default function ManagerPaymentsPage() {
   return (
-    <div className="space-y-6">
-      <DashboardPageHeading
-        eyebrow="Partner Portal"
-        title="Revenue & Payments"
-        description="You get paid in full after each event is completed. No advance, no partial payment."
-      />
+    <Suspense
+      fallback={<div className="h-80 animate-pulse rounded-2xl bg-muted" />}
+    >
       <ManagerPaymentsView />
-    </div>
+    </Suspense>
   )
 }

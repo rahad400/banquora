@@ -74,13 +74,13 @@ export function ManagerBookingsSection({
         <p className="text-xs text-muted-foreground">
           {activeConfirmed.length === 0
             ? "No upcoming events scheduled"
-            : `Showing ${Math.min(activeConfirmed.length, 3)} of ${activeConfirmed.length} upcoming events`}
+            : `Showing ${Math.min(activeConfirmed.length, 4)} of ${activeConfirmed.length} upcoming events`}
         </p>
       </motion.div>
 
       {activeConfirmed.length > 0 ? (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {activeConfirmed.slice(0, 3).map((event, index) => {
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
+          {activeConfirmed.slice(0, 4).map((event, index) => {
             const nextStage = NEXT_STAGE_MAP[event.status]
             return (
               <motion.article
@@ -101,7 +101,7 @@ export function ManagerBookingsSection({
                       src={event.packageImage}
                       alt={event.packageName}
                       fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 25vw"
                       className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                     />
                   </div>
