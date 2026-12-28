@@ -58,6 +58,7 @@ export interface ManagerBookingItem {
   id: string
   bookingCode: string
   customerName: string
+  customerImage?: string
   packageName: string
   packageImage?: string
   venue: string
@@ -134,6 +135,7 @@ function mapBooking(
     id: booking._id,
     bookingCode: booking.bookingId,
     customerName: booking.customerName || booking.customerEmail,
+    customerImage: booking.customerImage,
     packageName: booking.packageName || booking.serviceName,
     packageImage: imageByServiceId.get(booking.serviceId),
     venue: booking.venue || booking.eventLocation || "Location to confirm",
@@ -270,11 +272,7 @@ export function ManagerOverview() {
     )
     try {
       await updateBookingStatus(booking.id, nextStatus)
-      toast.success(
-        nextStatus === "Confirmed"
-          ? "Booking request accepted."
-          : `Event stage updated to ${nextStatus}.`
-      )
+      toast.success(`Event stage updated to ${nextStatus}.`)
     } catch (error) {
       setBookings(previous)
       toast.error(
@@ -429,10 +427,6 @@ export function ManagerOverview() {
         monthlyRevenue={monthlyRevenue}
         paidRevenue={totalRevenue}
         pendingRequests={pendingRequests}
-        updatingId={updatingId}
-        onAcceptBooking={(booking) =>
-          setConfirmAction({ booking, nextStatus: "Confirmed" })
-        }
       />
 
       <ManagerBookingsSection
@@ -455,11 +449,9 @@ export function ManagerOverview() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {confirmAction?.nextStatus === "Confirmed"
-                ? "Accept this booking?"
-                : confirmAction?.nextStatus === "Completed"
-                  ? "Mark event as Completed?"
-                  : `Update stage to ${confirmAction?.nextStatus}?`}
+              {confirmAction?.nextStatus === "Completed"
+                ? "Mark event as Completed?"
+                : `Update stage to ${confirmAction?.nextStatus}?`}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirmAction
@@ -470,11 +462,7 @@ export function ManagerOverview() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>
-              {confirmAction?.booking.status === "Pending"
-                ? "Keep Pending"
-                : "Keep Current Stage"}
-            </AlertDialogCancel>
+            <AlertDialogCancel>Keep Current Stage</AlertDialogCancel>
             <AlertDialogAction
               disabled={
                 confirmAction !== null &&
@@ -488,11 +476,9 @@ export function ManagerOverview() {
               }}
               className="bg-[#541C2C] text-white hover:bg-[#6A2438]"
             >
-              {confirmAction?.nextStatus === "Confirmed"
-                ? "Accept Booking"
-                : confirmAction?.nextStatus === "Completed"
-                  ? "Yes, Mark Completed"
-                  : `Update to ${confirmAction?.nextStatus}`}
+              {confirmAction?.nextStatus === "Completed"
+                ? "Yes, Mark Completed"
+                : `Update to ${confirmAction?.nextStatus}`}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

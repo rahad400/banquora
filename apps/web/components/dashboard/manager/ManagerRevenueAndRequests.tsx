@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { BarChart3, Inbox } from "lucide-react"
+import Link from "next/link"
+import { BarChart3, Eye, Inbox } from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
-import { Button } from "@workspace/ui/components/button"
+import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import type {
   ManagerBookingItem,
@@ -26,20 +27,51 @@ function formatCompactUsd(amount: number): string {
   return formatUsd(amount)
 }
 
+// Customer-er photo thakle photo, na thakle naam-er initials circle.
+function getInitials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return "C"
+  return words
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join("")
+}
+
+function CustomerAvatar({ request }: { request: ManagerBookingItem }) {
+  const [photoFailed, setPhotoFailed] = React.useState(false)
+
+  if (request.customerImage && !photoFailed) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={request.customerImage}
+        alt={request.customerName}
+        onError={() => setPhotoFailed(true)}
+        className="size-11 shrink-0 rounded-full border border-[#E5D8C8] object-cover dark:border-border"
+      />
+    )
+  }
+
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[#541C2C] font-serif text-sm font-bold text-[#E6CB88] dark:bg-[#7D2940]"
+    >
+      {getInitials(request.customerName)}
+    </span>
+  )
+}
+
 interface ManagerRevenueAndRequestsProps {
   monthlyRevenue: MonthlyRevenuePoint[]
   paidRevenue: number
   pendingRequests: ManagerBookingItem[]
-  updatingId: string | null
-  onAcceptBooking: (booking: ManagerBookingItem) => void
 }
 
 export function ManagerRevenueAndRequests({
   monthlyRevenue,
   paidRevenue,
   pendingRequests,
-  updatingId,
-  onAcceptBooking,
 }: ManagerRevenueAndRequestsProps) {
   const reduceMotion = useReducedMotion()
   const totalChartRevenue = monthlyRevenue.reduce(
@@ -188,9 +220,10 @@ export function ManagerRevenueAndRequests({
                   delay: reduceMotion ? 0 : 0.24 + index * 0.06,
                   ease: "easeOut",
                 }}
-                className="flex min-w-0 items-center justify-between gap-3 py-4 first:pt-3 last:pb-0"
+                className="flex min-w-0 items-center gap-3 py-4 first:pt-3 last:pb-0"
               >
-                <div className="min-w-0">
+                <CustomerAvatar request={request} />
+                <div className="min-w-0 flex-1">
                   <p className="font-serif text-[15px] leading-snug font-bold break-words text-foreground">
                     {request.customerName}
                   </p>
@@ -205,15 +238,17 @@ export function ManagerRevenueAndRequests({
                   whileTap={reduceMotion ? undefined : { scale: 0.96 }}
                   className="shrink-0"
                 >
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={updatingId === request.id}
-                    onClick={() => onAcceptBooking(request)}
-                    className="h-8 rounded-md bg-[#541C2C] px-3.5 text-xs font-semibold text-white hover:bg-[#421522] dark:bg-[#7D2940] dark:text-[#FAF5ED]"
+                  <Link
+                    href={`/dashboard/manager/bookings/${request.id}`}
+                    aria-label={`View booking details for ${request.customerName}`}
+                    className={cn(
+                      buttonVariants({ variant: "default", size: "sm" }),
+                      "h-8 gap-1.5 rounded-md bg-[#541C2C] px-3.5 text-xs font-semibold whitespace-nowrap text-white hover:bg-[#421522] dark:bg-[#7D2940] dark:text-[#FAF5ED] dark:hover:bg-[#91314B]"
+                    )}
                   >
-                    Accept
-                  </Button>
+                    <Eye aria-hidden="true" className="size-3.5" />
+                    View
+                  </Link>
                 </motion.div>
               </motion.div>
             ))}
