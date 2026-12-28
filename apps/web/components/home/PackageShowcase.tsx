@@ -10,6 +10,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { Reveal } from "@/components/motion/Reveal"
+import { PackageRating } from "@/components/packages/PackageRating"
 import type { CateringService } from "@/lib/api-types"
 import { getServices } from "@/lib/services/services-api"
 
@@ -187,7 +188,10 @@ export function PackageShowcase() {
                         {item.description}
                       </p>
                       <div className="mt-auto pt-5">
-                        <div className="flex items-baseline justify-between gap-3 border-t border-border pt-4">
+                        <div className="border-t border-border pt-4">
+                          <PackageRating averageRating={item.averageRating} totalReviews={item.totalReviews} />
+                        </div>
+                        <div className="mt-2 flex items-baseline justify-between gap-3">
                           <p className="text-xl font-bold text-[#541C2C] dark:text-[#E5C77B]">
                             ${item.pricePerPerson}{" "}
                             <span className="text-sm font-normal text-muted-foreground">
