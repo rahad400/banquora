@@ -81,6 +81,7 @@ export function BusinessProfileForm() {
     country: "",
   })
   const [stats, setStats] = React.useState({ activePackages: 0, completedEvents: 0 })
+  const [rating, setRating] = React.useState({ averageRating: 0, totalReviews: 0 })
   const [logoFile, setLogoFile] = React.useState<File | null>(null)
   const [logoPreview, setLogoPreview] = React.useState<string | null>(null)
   const [coverFile, setCoverFile] = React.useState<File | null>(null)
@@ -109,6 +110,7 @@ export function BusinessProfileForm() {
           setOwnerName(profile.fullName ?? "")
           setOwnerEmail(profile.email ?? "")
           setJoinedDate(formatJoinedDate(profile.createdAt))
+          setRating({ averageRating: profile.averageRating ?? 0, totalReviews: profile.totalReviews ?? 0 })
           setPreserved({
             businessEmail: profile.businessEmail ?? "",
             city: profile.city ?? "",
@@ -369,7 +371,7 @@ export function BusinessProfileForm() {
             </div>
             <div className="flex items-center justify-between">
               <dt className="text-muted-foreground">Rating</dt>
-              <dd className="font-semibold text-[#7D2940] dark:text-[#E7C98A]">No rating yet</dd>
+              <dd className="font-semibold text-[#7D2940] dark:text-[#E7C98A]">{rating.totalReviews ? `${rating.averageRating.toFixed(1)} ★ (${rating.totalReviews} ${rating.totalReviews === 1 ? "review" : "reviews"})` : "No rating yet"}</dd>
             </div>
           </dl>
         </div>

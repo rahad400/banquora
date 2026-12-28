@@ -60,6 +60,11 @@ export interface CateringService {
   managerId?: string
   managerEmail?: string
   managerName?: string
+  // Review theke hisab kora rating (server pathay)
+  averageRating?: number
+  totalReviews?: number
+  businessAverageRating?: number
+  businessTotalReviews?: number
   managerBusinessName?: string
   managerBusinessEmail?: string
   managerPhone?: string
@@ -166,6 +171,8 @@ export interface UserProfile {
   city?: string
   country?: string
   isActive?: boolean
+  averageRating?: number
+  totalReviews?: number
   createdAt: string
 }
 
