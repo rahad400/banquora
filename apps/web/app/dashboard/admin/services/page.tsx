@@ -1,28 +1,23 @@
 import type { Metadata } from "next"
-import { UtensilsCrossed } from "lucide-react"
-import { DashboardPageHeading } from "@/components/dashboard/DashboardPageHeading"
-import { TableShell } from "@/components/dashboard/TableShell"
+import { Suspense } from "react"
+import { AdminPackagesView } from "@/components/dashboard/admin/AdminPackagesView"
 
 export const metadata: Metadata = {
   title: "All Packages | BANQUORA",
 }
 
-// Empty table shell for now. Real rows will come from the server API
-// (see dosc/API_CONNECTION.md for which endpoint feeds this page).
+// Figma frame 30. Route /services thakleo page-er naam All Packages.
+// Suspense lagbe karon search/filter URL query params pore.
 export default function AdminPackagesPage() {
   return (
-    <div className="space-y-6">
-      <DashboardPageHeading
-        eyebrow="Admin Portal"
-        title="All Packages"
-        description="Every catering package from every manager, with USD per-person pricing."
-      />
-      <TableShell
-        icon={UtensilsCrossed}
-        columns={["Package", "Manager", "Category", "Price / Person", "Min Guests", "Status", "Action"]}
-        emptyTitle="No packages published yet"
-        emptyDescription="Manager packages will appear here once they are created and approved."
-      />
-    </div>
+    <Suspense
+      fallback={
+        <p className="py-16 text-center text-sm text-muted-foreground">
+          Loading packages...
+        </p>
+      }
+    >
+      <AdminPackagesView />
+    </Suspense>
   )
 }

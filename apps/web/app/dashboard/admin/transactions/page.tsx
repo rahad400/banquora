@@ -1,28 +1,22 @@
 import type { Metadata } from "next"
-import { Receipt } from "lucide-react"
-import { DashboardPageHeading } from "@/components/dashboard/DashboardPageHeading"
-import { TableShell } from "@/components/dashboard/TableShell"
+import { Suspense } from "react"
+import { AdminTransactionsView } from "@/components/dashboard/admin/AdminTransactionsView"
 
 export const metadata: Metadata = {
-  title: "Transactions | BANQUORA",
+  title: "Transactions & Revenue | BANQUORA",
 }
 
-// Empty table shell for now. Real rows will come from the server API
-// (see dosc/API_CONNECTION.md for which endpoint feeds this page).
+// Figma frame 33. Suspense lagbe karon tab/filter URL query params pore.
 export default function AdminTransactionsPage() {
   return (
-    <div className="space-y-6">
-      <DashboardPageHeading
-        eyebrow="Admin Portal"
-        title="Transactions"
-        description="Payments collected after event completion. No advance payment on BANQUORA."
-      />
-      <TableShell
-        icon={Receipt}
-        columns={["Transaction", "Booking", "Customer", "Amount (USD)", "Method", "Status", "Date"]}
-        emptyTitle="No transactions yet"
-        emptyDescription="Completed-event payments will appear here."
-      />
-    </div>
+    <Suspense
+      fallback={
+        <p className="py-16 text-center text-sm text-muted-foreground">
+          Loading transactions...
+        </p>
+      }
+    >
+      <AdminTransactionsView />
+    </Suspense>
   )
 }

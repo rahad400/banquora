@@ -146,7 +146,7 @@ export const DASHBOARD_PORTALS: Record<DashboardRole, DashboardPortalConfig> = {
       { label: "Managers", href: "/dashboard/admin/managers", icon: Building2 },
       { label: "Customers", href: "/dashboard/admin/customers", icon: Users },
       {
-        label: "Services",
+        label: "Packages",
         href: "/dashboard/admin/services",
         icon: UtensilsCrossed,
       },

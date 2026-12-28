@@ -1,28 +1,22 @@
 import type { Metadata } from "next"
-import { Building2 } from "lucide-react"
-import { DashboardPageHeading } from "@/components/dashboard/DashboardPageHeading"
-import { TableShell } from "@/components/dashboard/TableShell"
+import { Suspense } from "react"
+import { AdminManagersView } from "@/components/dashboard/admin/AdminManagersView"
 
 export const metadata: Metadata = {
-  title: "Managers | BANQUORA",
+  title: "Catering Managers | BANQUORA",
 }
 
-// Empty table shell for now. Real rows will come from the server API
-// (see dosc/API_CONNECTION.md for which endpoint feeds this page).
+// Figma frame 28. Suspense lagbe karon tab/search URL query params pore.
 export default function AdminManagersPage() {
   return (
-    <div className="space-y-6">
-      <DashboardPageHeading
-        eyebrow="Admin Portal"
-        title="Managers"
-        description="Catering partners on BANQUORA. Approve or suspend a manager from here."
-      />
-      <TableShell
-        icon={Building2}
-        columns={["Manager", "Business", "Email", "Packages", "Status", "Action"]}
-        emptyTitle="No managers yet"
-        emptyDescription="When a catering business joins BANQUORA, their account will appear here."
-      />
-    </div>
+    <Suspense
+      fallback={
+        <p className="py-16 text-center text-sm text-muted-foreground">
+          Loading managers...
+        </p>
+      }
+    >
+      <AdminManagersView />
+    </Suspense>
   )
 }
