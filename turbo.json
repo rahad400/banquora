@@ -13,7 +13,9 @@
         "NEXT_PUBLIC_BETTER_AUTH_URL",
         "GOOGLE_CLIENT_ID",
         "GOOGLE_CLIENT_SECRET",
-        "IMGBB_API_KEY"
+        "IMGBB_API_KEY",
+        "GMAIL_USER",
+        "GMAIL_APP_PASSWORD"
       ],
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
     },
@@ -37,7 +39,9 @@
         "NEXT_PUBLIC_BETTER_AUTH_URL",
         "GOOGLE_CLIENT_ID",
         "GOOGLE_CLIENT_SECRET",
-        "IMGBB_API_KEY"
+        "IMGBB_API_KEY",
+        "GMAIL_USER",
+        "GMAIL_APP_PASSWORD"
       ]
     }
   }

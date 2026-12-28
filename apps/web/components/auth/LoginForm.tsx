@@ -116,12 +116,6 @@ export function LoginForm() {
     }
   }
 
-  function handleForgotPassword() {
-    toast.info(
-      "Password reset is not available yet. Please contact hello@banquora.com."
-    )
-  }
-
   return (
     <div className="w-full max-w-[440px] rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6">
       <div className="flex items-center justify-between gap-4 border-b border-border pb-4">
@@ -176,13 +170,12 @@ export function LoginForm() {
             >
               Password
             </label>
-            <button
-              type="button"
-              onClick={handleForgotPassword}
+            <Link
+              href="/forgot-password"
               className="text-xs font-semibold text-[#541C2C] transition-colors hover:underline dark:text-[#D4B05E]"
             >
               Forgot password?
-            </button>
+            </Link>
           </div>
           <div className="relative">
             <Lock

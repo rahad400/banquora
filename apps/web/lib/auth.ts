@@ -3,6 +3,7 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb"
 import { nextCookies } from "better-auth/next-js"
 import { jwt } from "better-auth/plugins"
 import { MongoClient } from "mongodb"
+import { sendResetPasswordEmail } from "./send-reset-email"
 
 type AuthInstance = ReturnType<typeof createAuth>
 
@@ -106,6 +107,21 @@ function createAuth() {
 
         emailAndPassword: {
             enabled: true,
+            // Register page-er rule-er sathe miliye minimum 8 character.
+            minPasswordLength: 8,
+            // Forgot password: Better Auth token + link baniye dey,
+            // amra shudhu Gmail diye email-ta pathai.
+            // Link 1 ghonta valid, tarpor notun kore request korte hobe.
+            resetPasswordTokenExpiresIn: 60 * 60,
+            // Password bodlale purano sob login session batil hoye jabe.
+            revokeSessionsOnPasswordReset: true,
+            sendResetPassword: async ({ user, url }) => {
+                await sendResetPasswordEmail({
+                    email: user.email,
+                    name: user.name,
+                    url,
+                })
+            },
         },
         user: {
             additionalFields: {
