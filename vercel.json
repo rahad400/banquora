@@ -1,1 +1,10 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","buildCommand":"npx turbo build --filter=web","framework":"nextjs","installCommand":"npm install","outputDirectory":"apps/web/.next"}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "npm install",
+  "buildCommand": "npx turbo build --filter=web",
+  "outputDirectory": "apps/web/.next",
+  "git": {
+    "deploymentEnabled": true
+  }
+}
