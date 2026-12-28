@@ -24,6 +24,16 @@ export function Hero() {
   const sectionRef = React.useRef<HTMLElement>(null)
   const reduceMotion = useReducedMotion()
 
+  // Phone-e parallax bondho: image banner hishebe upore thake, scroll-e sore gele gap hobe.
+  const [isDesktop, setIsDesktop] = React.useState(false)
+  React.useEffect(() => {
+    const query = window.matchMedia("(min-width: 768px)")
+    const update = () => setIsDesktop(query.matches)
+    update()
+    query.addEventListener("change", update)
+    return () => query.removeEventListener("change", update)
+  }, [])
+
   // Layered parallax copied from the reference animation:
   // background moves slower than the text while scrolling away.
   const { scrollYProgress } = useScroll({
@@ -38,14 +48,15 @@ export function Hero() {
     <section
       ref={sectionRef}
       aria-label="BANQUORA luxury catering introduction"
-      className="relative flex min-h-[560px] w-full items-center overflow-hidden bg-[#3B0F1B] lg:min-h-[640px]"
+      className="relative flex w-full flex-col overflow-hidden bg-[#3B0F1B] md:min-h-[560px] md:flex-row md:items-center lg:min-h-[640px]"
     >
+      {/* Phone: full-scene image banner upore, text niche. Desktop: ager full background. */}
       <motion.div
-        style={reduceMotion ? undefined : { y: backgroundY }}
+        style={reduceMotion || !isDesktop ? undefined : { y: backgroundY }}
         initial={{ scale: 1.12 }}
         animate={{ scale: 1 }}
         transition={{ duration: 1.4, ease: EASE_OUT }}
-        className="absolute inset-x-0 -inset-y-20"
+        className="relative aspect-[16/10] w-full shrink-0 overflow-hidden md:absolute md:inset-x-0 md:-inset-y-20 md:aspect-auto md:w-auto"
       >
         <Image
           src={IMAGES.hero}
@@ -53,13 +64,18 @@ export function Hero() {
           fill
           priority
           sizes="100vw"
-          className="object-cover object-right md:object-center"
+          className="object-cover object-center"
+        />
+        {/* Phone-e banner-er niche burgundy-te soft fade */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#3B0F1B] to-transparent md:hidden"
         />
       </motion.div>
 
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-r from-[#3B0F1B]/95 via-[#4A1423]/80 to-[#4A1423]/25 md:from-[#3B0F1B]/92 md:via-[#4A1423]/72 md:to-[#4A1423]/12"
+        className="absolute inset-0 hidden bg-gradient-to-r md:block md:from-[#3B0F1B]/92 md:via-[#4A1423]/72 md:to-[#4A1423]/12"
       />
 
       <motion.div
@@ -68,7 +84,7 @@ export function Hero() {
             ? undefined
             : { y: contentY, opacity: contentOpacity }
         }
-        className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
+        className="relative z-10 mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 md:py-20 lg:px-8 lg:py-24"
       >
         <div className="max-w-xl">
           <motion.p
